@@ -1,26 +1,303 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Never scan runtime data or user uploads for class names. */
+@source not "../data";
+@source not "../public/uploads";
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/* ------------------------------------------------------------------ *
+ * Priyo Chithi design tokens
+ * Brand: Deep Royal Maroon · Velvet Burgundy · Champagne & Antique Gold
+ *        · Warm Ivory parchment · Ink Charcoal
+ * ------------------------------------------------------------------ */
+@theme {
+  /* Maroon — 900 is the brand "Deep Royal Maroon", 950 "Velvet Burgundy". */
+  --color-maroon-50: #fcf3f4;
+  --color-maroon-100: #f6e1e5;
+  --color-maroon-200: #ecc3cb;
+  --color-maroon-300: #db95a3;
+  --color-maroon-400: #c26277;
+  --color-maroon-500: #a63f58;
+  --color-maroon-600: #8b2d45;
+  --color-maroon-700: #731f36;
+  --color-maroon-800: #5e1529;
+  --color-maroon-900: #4a0e1c;
+  --color-maroon-950: #2d0811;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Gold — 300 is "Champagne Gold", 500 "Antique Gold". */
+  --color-gold-50: #fdf9ee;
+  --color-gold-100: #f8eed2;
+  --color-gold-200: #efdca6;
+  --color-gold-300: #e2c275;
+  --color-gold-400: #d5b163;
+  --color-gold-500: #c8a252;
+  --color-gold-600: #a98538;
+  --color-gold-700: #86682a;
+  --color-gold-800: #634c1f;
+  --color-gold-900: #433314;
+
+  /* Ivory / parchment — 100 is the brand "Warm Ivory". */
+  --color-ivory-50: #fffdf8;
+  --color-ivory-100: #faf5eb;
+  --color-ivory-200: #f3ead8;
+  --color-ivory-300: #e8dbc1;
+  --color-ivory-400: #d6c5a3;
+
+  /* Ink — 900 is the brand "Ink Charcoal". */
+  --color-ink-400: #8d7d81;
+  --color-ink-500: #6f5f63;
+  --color-ink-600: #54464a;
+  --color-ink-700: #3b2f33;
+  --color-ink-900: #1f1619;
+
+  /* Functional accents */
+  --color-whatsapp: #25d366;
+  --color-whatsapp-deep: #128c7e;
+
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --shadow-luxe: 0 24px 60px -24px rgb(45 8 17 / 0.45);
+  --shadow-card: 0 10px 30px -14px rgb(45 8 17 / 0.28);
+  --shadow-gold: 0 0 0 1px rgb(200 162 82 / 0.35), 0 12px 32px -16px rgb(200 162 82 / 0.55);
+
+  --animate-shimmer: pc-shimmer 3.2s linear infinite;
+  --animate-float: pc-float 6s ease-in-out infinite;
+  --animate-twinkle: pc-twinkle 2.6s ease-in-out infinite;
+  --animate-flicker: pc-flicker 1.4s ease-in-out infinite;
+  --animate-sway: pc-sway 5s ease-in-out infinite;
+  --animate-spin-slow: spin 28s linear infinite;
+  --animate-rise: pc-rise 0.9s var(--ease-luxe) both;
+
+  @keyframes pc-shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+  @keyframes pc-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  @keyframes pc-twinkle {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: scale(0.85);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+  }
+  @keyframes pc-flicker {
+    0%,
+    100% {
+      transform: scale(1) rotate(-1.5deg);
+      opacity: 0.96;
+    }
+    35% {
+      transform: scale(1.06, 0.95) rotate(1.5deg);
+      opacity: 1;
+    }
+    70% {
+      transform: scale(0.96, 1.05) rotate(-0.5deg);
+      opacity: 0.9;
+    }
+  }
+  @keyframes pc-sway {
+    0%,
+    100% {
+      transform: rotate(-3deg);
+    }
+    50% {
+      transform: rotate(3deg);
+    }
+  }
+  @keyframes pc-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Fonts are injected by next/font as CSS variables on <html> (see app/layout.tsx). */
+@theme inline {
+  /* Clean Bengali + Latin body text */
+  --font-sans:
+    var(--font-hind-siliguri), "Hind Siliguri", ui-sans-serif, system-ui,
+    sans-serif;
+  /* Bengali serif for headings and stationery copy */
+  --font-serif:
+    var(--font-noto-serif-bengali), "Noto Serif Bengali", ui-serif, Georgia,
+    serif;
+  /* Luxury display: Latin glyphs in Cormorant Garamond, Bengali falls through to Noto Serif Bengali */
+  --font-display:
+    var(--font-cormorant), var(--font-noto-serif-bengali), "Cormorant Garamond",
+    "Noto Serif Bengali", ui-serif, Georgia, serif;
+
+  /*
+   * Invitation theme tokens. Every invitation page sets the --inv-* custom
+   * properties on its root element (see lib/themes.ts → themeStyle()), so
+   * these utilities (bg-inv-base, text-inv-ink, border-inv-line, …) re-skin
+   * automatically per theme.
+   */
+  --color-inv-base: var(--inv-base);
+  --color-inv-base-2: var(--inv-base-2);
+  --color-inv-surface: var(--inv-surface);
+  --color-inv-ink: var(--inv-ink);
+  --color-inv-muted: var(--inv-muted);
+  --color-inv-primary: var(--inv-primary);
+  --color-inv-primary-deep: var(--inv-primary-deep);
+  --color-inv-on-primary: var(--inv-on-primary);
+  --color-inv-accent: var(--inv-accent);
+  --color-inv-accent-soft: var(--inv-accent-soft);
+  --color-inv-on-accent: var(--inv-on-accent);
+  --color-inv-line: var(--inv-line);
+  --color-inv-envelope: var(--inv-envelope);
+  --color-inv-envelope-deep: var(--inv-envelope-deep);
+  --color-inv-seal: var(--inv-seal);
+  --color-inv-on-seal: var(--inv-on-seal);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-ivory-100);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    /* Bengali needs generous leading: matras and conjuncts clip at Latin defaults. */
+    line-height: 1.75;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+    line-height: 1.4;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-gold-300);
+    color: var(--color-maroon-950);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold-500);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  button,
+  [role="button"],
+  summary,
+  label[for],
+  select {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Signature utilities
+ * ------------------------------------------------------------------ */
+
+/* Metallic gold lettering. Give the element a solid fallback color too. */
+@utility text-gold-foil {
+  background-image: linear-gradient(
+    105deg,
+    #a98538 0%,
+    #e2c275 28%,
+    #f8eed2 46%,
+    #e2c275 62%,
+    #c8a252 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: var(--color-gold-300);
+  /* Keeps Bengali matras and descenders inside the clipped gradient box. */
+  padding-block: 0.12em;
+}
+
+/* Moving highlight across a gold surface (wax seals, premium buttons). */
+@utility shimmer-gold {
+  background-image: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.55) 48%,
+    transparent 66%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* Handmade paper grain layered over any background colour. */
+@utility bg-paper {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.15 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+
+/* Thin double gold rule used around stationery cards. */
+@utility frame-gold {
+  border: 1px solid rgb(200 162 82 / 0.55);
+  outline: 1px solid rgb(200 162 82 / 0.28);
+  outline-offset: 5px;
+}
+
+/* iOS safe-area helpers for floating controls. */
+@utility pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+@utility bottom-safe {
+  bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+/* Hide scrollbars on horizontal chip rows while keeping them scrollable. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

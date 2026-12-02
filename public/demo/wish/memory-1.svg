@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+<defs>
+<linearGradient id="memory-1-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF1EC"/><stop offset=".6" stop-color="#F6E1DC"/><stop offset="1" stop-color="#E9C6C3"/></linearGradient>
+<linearGradient id="memory-1-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDB892"/><stop offset="1" stop-color="#C9A27E"/></linearGradient>
+<g id="memory-1-cup">
+<ellipse cy="10" rx="92" ry="18" fill="#E2C6BB"/><ellipse cy="3" rx="88" ry="15" fill="#FFFAF6"/>
+<path d="M56,-88C104,-96 104,-36 40,-30" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
+<path d="M-64,-108H64C64,-42 38,0 0,0C-38,0 -64,-42 -64,-108Z"/>
+<path d="M-63,-88A63,12 0 0 0 63,-88" fill="none" stroke="#E3C08F" stroke-width="5"/>
+<ellipse cy="-108" rx="64" ry="13" fill="#FFFAF6"/><ellipse cy="-106" rx="55" ry="9" fill="#9A5B3F"/>
+<path d="M-16,-136C-38,-164 6,-184 -16,-212C-38,-240 6,-258 -16,-284M20,-140C2,-162 38,-178 20,-202" fill="none" stroke="#FFFAF6" stroke-width="8" stroke-linecap="round" opacity=".85"/>
+</g>
+</defs>
+<rect width="1000" height="1000" fill="url(#memory-1-bg)"/>
+<circle cx="500" cy="400" r="300" fill="#F3D3D2"/>
+<g transform="translate(500,720) scale(1.18) translate(-500,-650)">
+<g fill="#C9A27E">
+<rect x="-10" y="390" width="1020" height="44" rx="6"/>
+<rect x="-10" y="462" width="1020" height="44" rx="6"/>
+<rect x="120" y="390" width="40" height="240"/><rect x="840" y="390" width="40" height="240"/>
+</g>
+<g fill="#A9805E"><rect x="120" y="680" width="40" height="320"/><rect x="840" y="680" width="40" height="320"/></g>
+<rect x="-10" y="620" width="1020" height="52" fill="url(#memory-1-wood)"/>
+<rect x="-10" y="668" width="1020" height="34" fill="#B88E68"/>
+<path d="M136,660H464L456,646H144Z" fill="#8E3B4F"/>
+<path d="M144,648L164,592C224,578 270,584 300,604V648C262,632 204,634 144,648Z" fill="#FFFAF6"/>
+<path d="M456,648L436,592C376,578 330,584 300,604V648C338,632 396,634 456,648Z" fill="#F4E4DC"/>
+<path d="M178,610C214,600 252,602 280,614M174,626C210,616 250,618 280,630M362,602C392,598 412,600 424,606M320,614C356,602 396,604 424,616" fill="none" stroke="#E7B7BC" stroke-width="4" stroke-linecap="round"/>
+<use href="#memory-1-cup" transform="translate(598,648) scale(-1,1)" fill="#B4576A" color="#B4576A"/>
+<use href="#memory-1-cup" transform="translate(782,648)" fill="#9DB4A0" color="#9DB4A0"/>
+</g>
+</svg>

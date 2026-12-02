@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+<defs>
+<linearGradient id="bride-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#641628"/><stop offset=".55" stop-color="#4A0E1C"/><stop offset="1" stop-color="#2D0811"/></linearGradient>
+<radialGradient id="bride-in" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#FAF5EB"/><stop offset=".6" stop-color="#F8EED2"/><stop offset="1" stop-color="#E2C275"/></radialGradient>
+<clipPath id="bride-cl"><path d="M150 1000V430C150 290 300 210 400 140C500 210 650 290 650 430V1000Z"/></clipPath>
+<g id="bride-cn" fill="none" stroke="#C8A252" stroke-width="2"><path d="M0 96A96 96 0 0 0 96 0M0 132A132 132 0 0 0 132 0"/><path d="M0 114A114 114 0 0 0 114 0" stroke-width="6" stroke-dasharray="0 16" stroke-linecap="round"/><path d="M0 52A52 52 0 0 0 52 0" stroke="#E2C275" stroke-width="3"/></g>
+<pattern id="bride-dots" width="48" height="48" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="2.6" fill="#E2C275"/><circle cx="36" cy="36" r="2.6" fill="#E2C275"/></pattern>
+</defs>
+<rect width="800" height="1000" fill="url(#bride-bg)"/>
+<path d="M150 1000V430C150 290 300 210 400 140C500 210 650 290 650 430V1000Z" fill="url(#bride-in)"/>
+<g clip-path="url(#bride-cl)"><g transform="translate(445 312) scale(-.96 .96)">
+<path d="M-30 316C-120 330-180 376-196 470L-214 740H240L226 480C214 400 168 346 74 318Z" fill="#4A0E1C"/>
+<path d="M-46 330C-50 296-56 270-70 240C-98 200-104 140-90 90C-72 30-20 0 20 2C70 4 100 40 104 92C106 108 104 118 108 126C114 140 124 152 128 160C130 166 124 170 114 172C112 176 116 180 116 184C116 190 110 192 110 194C114 198 114 204 108 208C104 212 104 216 106 222C108 236 100 246 86 250C74 254 66 256 62 270L64 330Z" fill="#4A0E1C"/>
+<path d="M-48 300C-10 316 30 316 66 300" fill="none" stroke="#C8A252" stroke-width="10"/>
+<path d="M-50 306C-10 340 30 340 68 304" fill="none" stroke="#E2C275" stroke-width="7" stroke-dasharray="0 16" stroke-linecap="round"/>
+<path d="M100 76C98-8 40-42-24-40C-114-36-150 50-148 150C-146 240-204 322-254 402L-280 740H130C118 570 62 424 22 342C2 302-6 252-4 200C-2 140 40 100 100 76Z" fill="#B3261E"/>
+<path d="M100 76C98-8 40-42-24-40C-114-36-150 50-148 150C-146 240-204 322-254 402L-280 740H130C118 570 62 424 22 342C2 302-6 252-4 200C-2 140 40 100 100 76Z" fill="url(#bride-dots)"/>
+<path d="M100 76C40 100-2 140-4 200C-6 252 2 302 22 342C62 424 118 570 130 740" fill="none" stroke="#E2C275" stroke-width="14"/>
+<path d="M78 80C90 90 98 96 104 102" fill="none" stroke="#E2C275" stroke-width="4"/>
+<path d="M104 100C95 110 95 122 104 130C113 122 113 110 104 100Z" fill="#E2C275"/>
+<circle cx="116" cy="180" r="11" fill="none" stroke="#E2C275" stroke-width="3.5"/>
+</g></g>
+<path d="M150 1000V430C150 290 300 210 400 140C500 210 650 290 650 430V1000Z" fill="none" stroke="#C8A252" stroke-width="6"/>
+<path d="M137 1000V430C137 282 293 197 400 125C507 197 663 282 663 430V1000" fill="none" stroke="#E2C275" stroke-width="5" stroke-dasharray="0 15" stroke-linecap="round"/>
+<path d="M124 1000V430C124 274 286 184 400 110C514 184 676 274 676 430V1000" fill="none" stroke="#C8A252" stroke-width="2"/>
+<path d="M400 98C384 78 384 56 400 34C416 56 416 78 400 98Z" fill="#C8A252"/>
+<circle cx="400" cy="20" r="5" fill="#E2C275"/><circle cx="372" cy="70" r="4" fill="#E2C275"/><circle cx="428" cy="70" r="4" fill="#E2C275"/>
+<use href="#bride-cn"/><use href="#bride-cn" transform="matrix(-1 0 0 1 800 0)"/>
+</svg>

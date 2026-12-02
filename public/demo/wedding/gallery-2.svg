@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200">
+<defs>
+<linearGradient id="gallery-2-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAF5EB"/><stop offset=".6" stop-color="#F8EED2"/><stop offset="1" stop-color="#E2C275"/></linearGradient>
+<g id="gallery-2-hand">
+<rect x="-66" y="80" width="132" height="700" rx="40" fill="#C28A5C" stroke="#A66E45" stroke-width="3"/>
+<g fill="#C28A5C"><rect x="-88" y="-230" width="40" height="170" rx="20" transform="rotate(-9 -68 -80)"/><rect x="-44" y="-268" width="40" height="210" rx="20" transform="rotate(-3 -24 -80)"/><rect x="0" y="-282" width="40" height="224" rx="20" transform="rotate(3 20 -80)"/><rect x="42" y="-258" width="40" height="200" rx="20" transform="rotate(9 62 -80)"/><rect x="56" y="-70" width="48" height="170" rx="24" transform="rotate(28 80 90)"/></g>
+<path d="M-92-90H92Q100 60 70 140H-70Q-100 60-92-90Z" fill="#C28A5C"/>
+<g fill="#641628"><path d="M-88-210a20 20 0 0 1 40 0v22h-40z" transform="rotate(-9 -68 -80)"/><path d="M-44-248a20 20 0 0 1 40 0v22h-40z" transform="rotate(-3 -24 -80)"/><path d="M0-262a20 20 0 0 1 40 0v22h-40z" transform="rotate(3 20 -80)"/><path d="M42-238a20 20 0 0 1 40 0v22h-40z" transform="rotate(9 62 -80)"/><path d="M56-46a24 24 0 0 1 48 0v24h-48z" transform="rotate(28 80 90)"/></g>
+<g fill="none" stroke="#641628" stroke-width="4"><path d="M-84-150h32M-84-136h32" transform="rotate(-9 -68 -80)"/><path d="M-40-180h32M-40-166h32" transform="rotate(-3 -24 -80)"/><path d="M4-190h32M4-176h32" transform="rotate(3 20 -80)"/><path d="M46-170h32M46-156h32" transform="rotate(9 62 -80)"/></g>
+<circle cy="10" r="56" fill="none" stroke="#641628" stroke-width="4"/>
+<circle cy="10" r="36" fill="#641628"/>
+<circle cy="10" r="18" fill="#C28A5C"/>
+<circle cy="10" r="72" fill="none" stroke="#641628" stroke-width="7" stroke-dasharray="0 17" stroke-linecap="round"/>
+<path d="M-60 140Q0 120 60 140" fill="none" stroke="#641628" stroke-width="4"/>
+<path d="M-64 152Q0 132 64 152" fill="none" stroke="#641628" stroke-width="6" stroke-dasharray="0 14" stroke-linecap="round"/>
+<rect x="-80" y="196" width="160" height="22" rx="11" fill="#B3261E"/><rect x="-80" y="222" width="160" height="12" rx="6" fill="#C8A252"/><rect x="-80" y="238" width="160" height="22" rx="11" fill="#B3261E"/><rect x="-80" y="264" width="160" height="12" rx="6" fill="#C8A252"/><rect x="-80" y="280" width="160" height="22" rx="11" fill="#B3261E"/>
+</g>
+</defs>
+<rect width="900" height="1200" fill="url(#gallery-2-bg)"/>
+<circle cx="450" cy="470" r="330" fill="#F2B84B" opacity=".22"/>
+<circle cx="450" cy="470" r="380" fill="none" stroke="#C8A252" stroke-width="6" stroke-dasharray="0 22" stroke-linecap="round" opacity=".7"/>
+<use href="#gallery-2-hand" transform="translate(552 640) rotate(7)"/>
+<use href="#gallery-2-hand" transform="translate(348 640) scale(-1 1) rotate(7)"/>
+</svg>

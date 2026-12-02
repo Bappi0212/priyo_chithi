@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+<defs>
+<linearGradient id="memory-3-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9C3C4"/><stop offset=".55" stop-color="#F4D3C2"/><stop offset="1" stop-color="#F7DFC6"/></linearGradient>
+<linearGradient id="memory-3-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9858F"/><stop offset="1" stop-color="#D7A9A4"/></linearGradient>
+<linearGradient id="memory-3-sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBCDB2"/><stop offset="1" stop-color="#DDB892"/></linearGradient>
+<g id="memory-3-fp" fill="#C49B78"><ellipse cx="1" cy="-10" rx="12" ry="22" transform="rotate(-6)"/><ellipse cx="-1" cy="26" rx="9" ry="12"/><circle cx="6" cy="-40" r="5"/><circle cx="-5" cy="-39" r="3.6"/></g>
+</defs>
+<rect width="1000" height="1000" fill="url(#memory-3-sky)"/>
+<circle cx="500" cy="560" r="130" fill="#F2B391"/>
+<circle cx="500" cy="560" r="104" fill="#EE9F83"/>
+<path d="M300,250q14,-12 28,0q14,-12 28,0M386,214q10,-9 20,0q10,-9 20,0" fill="none" stroke="#B4576A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect y="560" width="1000" height="200" fill="url(#memory-3-sea)"/>
+<g stroke="#F4C4A6" stroke-width="10" stroke-linecap="round"><path d="M410,588H590M440,616H560M424,644H576M462,672H538"/></g>
+<path d="M0,740C180,712 330,756 500,728C680,700 820,744 1000,716V1000H0Z" fill="#E2BFA6"/>
+<path d="M0,770C180,744 330,786 500,760C680,734 820,776 1000,748V1000H0Z" fill="url(#memory-3-sand)"/>
+<path d="M0,740C180,712 330,756 500,728C680,700 820,744 1000,716" fill="none" stroke="#FFFAF6" stroke-width="9" stroke-linecap="round"/>
+<use href="#memory-3-fp" transform="translate(310,985) rotate(29.6) scale(-1.2,0.94)"/>
+<use href="#memory-3-fp" transform="translate(373.9,938.3) rotate(29.6) scale(1.1,0.86)"/>
+<use href="#memory-3-fp" transform="translate(365.9,895.4) rotate(29.6) scale(-0.9,0.7)"/>
+<use href="#memory-3-fp" transform="translate(415.8,856.6) rotate(29.6) scale(0.8,0.62)"/>
+<use href="#memory-3-fp" transform="translate(411.6,822.2) rotate(29.6) scale(-0.7,0.55)"/>
+<use href="#memory-3-fp" transform="translate(448.5,792.6) rotate(29.6) scale(0.6,0.47)"/>
+<use href="#memory-3-fp" transform="translate(445.1,768.4) rotate(29.6) scale(-0.5,0.39)"/>
+<use href="#memory-3-fp" transform="translate(469.9,750.7) rotate(29.6) scale(0.4,0.31)"/>
+<use href="#memory-3-fp" transform="translate(461.6,742) rotate(29.6) scale(-0.4,0.31)"/>
+<use href="#memory-3-fp" transform="translate(580,965) rotate(-3.5) scale(1.2,0.94)"/>
+<use href="#memory-3-fp" transform="translate(539.9,915.4) rotate(-3.5) scale(-1.1,0.86)"/>
+<use href="#memory-3-fp" transform="translate(568.5,870.5) rotate(-3.5) scale(0.9,0.7)"/>
+<use href="#memory-3-fp" transform="translate(539.8,830.7) rotate(-3.5) scale(-0.7,0.55)"/>
+<use href="#memory-3-fp" transform="translate(559.5,796.5) rotate(-3.5) scale(0.6,0.47)"/>
+<use href="#memory-3-fp" transform="translate(539.7,768.6) rotate(-3.5) scale(-0.5,0.39)"/>
+<use href="#memory-3-fp" transform="translate(553.6,748.1) rotate(-3.5) scale(0.4,0.31)"/>
+<use href="#memory-3-fp" transform="translate(539.6,738) rotate(-3.5) scale(-0.4,0.31)"/>
+</svg>

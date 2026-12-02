@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+<title>Teddy bear in a party hat holding balloons</title>
+<defs>
+<linearGradient id="cover-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9F0FB"/><stop offset=".55" stop-color="#FFF7EE"/><stop offset="1" stop-color="#FFE9E0"/></linearGradient>
+<filter id="cover-sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#3B2A3D" flood-opacity=".16"/></filter>
+<clipPath id="cover-hatclip"><path d="M-64 0L64 0L0-172Z"/></clipPath>
+<path id="cover-hl" d="M-34-30c6-22 22-34 38-36" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="12" stroke-linecap="round"/>
+</defs>
+<rect width="1000" height="1000" fill="url(#cover-bg)"/>
+<circle cx="490" cy="500" r="330" fill="#FFEBC4"/><circle cx="490" cy="500" r="372" fill="none" stroke="#FFD27A" stroke-width="5" stroke-dasharray="1 22" stroke-linecap="round" opacity=".8"/>
+<ellipse cx="470" cy="888" rx="230" ry="20" fill="#3B2A3D" opacity=".08"/>
+<g fill="none" stroke="#6A5270" stroke-width="3" stroke-linecap="round" opacity=".7">
+<path d="M662 500Q628 400 630 296"/><path d="M662 500Q800 440 780 340"/><path d="M662 500Q700 470 720 468"/>
+</g>
+<g filter="url(#cover-sh)">
+<ellipse cx="630" cy="210" rx="72" ry="86" fill="#FF8FA3"/><path d="M620 306h20l-10-12z" fill="#FF8FA3"/>
+<use href="#cover-hl" x="630" y="210"/>
+<ellipse cx="780" cy="260" rx="66" ry="80" fill="#8FD3F4"/><path d="M770 350h20l-10-12z" fill="#8FD3F4"/>
+<use href="#cover-hl" x="780" y="260"/>
+<ellipse cx="720" cy="390" rx="64" ry="78" fill="#FFD27A"/><path d="M710 478h20l-10-12z" fill="#FFD27A"/>
+<use href="#cover-hl" x="720" y="390"/>
+<ellipse cx="470" cy="700" rx="150" ry="160" fill="#EDB07F"/>
+<ellipse cx="470" cy="732" rx="84" ry="92" fill="#FFF1E2"/>
+<ellipse cx="325" cy="575" rx="48" ry="88" transform="rotate(-33 325 575)" fill="#E3A16E"/>
+<circle cx="284" cy="512" r="21" fill="#FFD6C2"/>
+<ellipse cx="390" cy="838" rx="62" ry="46" fill="#E3A16E"/><ellipse cx="550" cy="838" rx="62" ry="46" fill="#E3A16E"/>
+<circle cx="390" cy="842" r="25" fill="#FFD6C2"/><circle cx="550" cy="842" r="25" fill="#FFD6C2"/>
+<ellipse cx="615" cy="575" rx="48" ry="88" transform="rotate(33 615 575)" fill="#E3A16E"/>
+<circle cx="656" cy="512" r="21" fill="#FFD6C2"/>
+</g>
+<g filter="url(#cover-sh)">
+<circle cx="345" cy="330" r="58" fill="#EDB07F"/><circle cx="595" cy="330" r="58" fill="#EDB07F"/>
+<circle cx="349" cy="334" r="32" fill="#FFD6C2"/><circle cx="591" cy="334" r="32" fill="#FFD6C2"/>
+<circle cx="470" cy="440" r="150" fill="#EDB07F"/>
+<g transform="translate(482 306) rotate(12)">
+<path d="M-64 0L64 0L0-172Z" fill="#FF8FA3"/>
+<g clip-path="url(#cover-hatclip)" fill="#FFF7EE"><rect x="-80" y="-48" width="160" height="22"/><rect x="-80" y="-104" width="160" height="20"/><rect x="-80" y="-152" width="160" height="16"/></g>
+<rect x="-70" y="-14" width="140" height="28" rx="14" fill="#FFD27A"/>
+<circle cx="0" cy="-176" r="22" fill="#FFD27A"/>
+</g>
+</g>
+<ellipse cx="470" cy="500" rx="70" ry="54" fill="#FFF1E2"/>
+<ellipse cx="383" cy="490" rx="26" ry="16" fill="#FF8FA3" opacity=".45"/><ellipse cx="557" cy="490" rx="26" ry="16" fill="#FF8FA3" opacity=".45"/>
+<g fill="#3B2A3D"><circle cx="410" cy="432" r="13"/><circle cx="530" cy="432" r="13"/><ellipse cx="470" cy="478" rx="21" ry="14"/></g>
+<g fill="#fff"><circle cx="414" cy="427" r="4"/><circle cx="534" cy="427" r="4"/></g>
+<path d="M470 492v10M446 506q12 14 24 0q12 14 24 0" fill="none" stroke="#3B2A3D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

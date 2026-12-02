@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200">
+<title>A bunch of balloons drifting over rooftops and clouds</title>
+<defs>
+<linearGradient id="g2-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9DDF6"/><stop offset=".6" stop-color="#E4F4FB"/><stop offset="1" stop-color="#FFF7EE"/></linearGradient>
+<filter id="g2-sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#3B2A3D" flood-opacity=".14"/></filter>
+<path id="g2-cloud" d="M-150 40A40 40 0 0 1-110 0H-104A62 62 0 0 1 4-36A78 78 0 0 1 146 4A36 36 0 0 1 150 40Z" fill="#fff"/>
+<path id="g2-hl" d="M-40-34c6-24 24-38 42-40" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="13" stroke-linecap="round"/>
+<path id="g2-knot" d="M-11 0h22l-11-13z"/>
+</defs>
+<rect width="900" height="1200" fill="url(#g2-bg)"/>
+<circle cx="700" cy="250" r="120" fill="#FFEBC4"/>
+<use href="#g2-cloud" x="680" y="330"/>
+<use href="#g2-cloud" x="200" y="760" transform="translate(200 760) scale(1.25) translate(-200 -760)"/>
+<g transform="translate(0 60)">
+<g fill="none" stroke="#6A5270" stroke-width="3" stroke-linecap="round" opacity=".7">
+<path d="M380 388Q420 560 450 700"/><path d="M530 380Q490 560 450 700"/><path d="M310 506Q400 600 450 700"/><path d="M450 500Q450 600 450 700"/><path d="M590 510Q500 610 450 700"/>
+<path d="M450 700Q480 780 440 860T470 990"/>
+</g>
+<g filter="url(#g2-sh)">
+<ellipse cx="380" cy="290" rx="80" ry="96" fill="#FFD27A"/><use href="#g2-knot" x="380" y="398" fill="#FFD27A"/><use href="#g2-hl" x="380" y="290"/>
+<ellipse cx="530" cy="282" rx="80" ry="96" fill="#C9B6F7"/><use href="#g2-knot" x="530" y="390" fill="#C9B6F7"/><use href="#g2-hl" x="530" y="282"/>
+<ellipse cx="310" cy="410" rx="76" ry="92" fill="#FFB38A"/><use href="#g2-knot" x="310" y="514" fill="#FFB38A"/><use href="#g2-hl" x="310" y="410"/>
+<ellipse cx="590" cy="414" rx="76" ry="92" fill="#FF8FA3"/><use href="#g2-knot" x="590" y="518" fill="#FF8FA3"/><use href="#g2-hl" x="590" y="414"/>
+<ellipse cx="450" cy="400" rx="82" ry="98" fill="#E8587C"/><use href="#g2-knot" x="450" y="510" fill="#E8587C"/><use href="#g2-hl" x="450" y="400"/>
+<path d="M450 700l-34-18v36zM450 700l34-18v36z" fill="#E8587C"/><circle cx="450" cy="700" r="9" fill="#C73E63"/>
+</g>
+</g>
+<path d="M0 1030H90V980H200V1010H250V940H370V1000H430V960H560V1020H640V950H760V990H900V1200H0Z" fill="#C9B6F7"/>
+<rect x="282" y="900" width="56" height="40" rx="8" fill="#C9B6F7"/><rect x="290" y="890" width="40" height="14" rx="5" fill="#C9B6F7"/>
+<path d="M0 1080H140V1040H300V1070H390V1030H530V1060H620V1010H730V1050H900V1200H0Z" fill="#A38BE6"/>
+<rect x="660" y="980" width="44" height="34" rx="6" fill="#A38BE6"/>
+<g fill="#E7DEFC" opacity=".7"><rect x="420" y="1060" width="22" height="30" rx="4"/><rect x="470" y="1060" width="22" height="30" rx="4"/><rect x="180" y="1080" width="22" height="30" rx="4"/><rect x="230" y="1080" width="22" height="30" rx="4"/><rect x="660" y="1040" width="22" height="30" rx="4"/><rect x="800" y="1080" width="22" height="30" rx="4"/></g>
+</svg>

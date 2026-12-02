@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1250" viewBox="0 0 1000 1250">
+<defs>
+<linearGradient id="cover-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCF4EF"/><stop offset="1" stop-color="#F3DAD4"/></linearGradient>
+<linearGradient id="cover-arch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E1DC"/><stop offset="1" stop-color="#E7B7BC"/></linearGradient>
+<linearGradient id="cover-hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5A3A40"/><stop offset="1" stop-color="#2E1B1F"/></linearGradient>
+<linearGradient id="cover-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D6A27F"/><stop offset="1" stop-color="#C38E6B"/></linearGradient>
+<linearGradient id="cover-blouse" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B4576A"/><stop offset="1" stop-color="#8E3B4F"/></linearGradient>
+<linearGradient id="cover-anchal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFAF6"/><stop offset="1" stop-color="#F1DFD3"/></linearGradient>
+<g id="cover-rose"><circle r="50"/><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M-40,6A41,41 0 0 0 38,12"/><path d="M-30,-16A31,31 0 0 1 30,-10"/><path d="M-18,10A19,19 0 0 0 19,4"/><path d="M-9,-5A10,10 0 1 1 7,5"/></g></g>
+<g id="cover-leaf"><path d="M0,0C-26,-30 -22,-74 0,-100C22,-74 26,-30 0,0Z"/><path d="M0,-8V-86" stroke="#6F8C78" stroke-width="2.5" fill="none"/></g>
+<g id="cover-beli"><circle r="13" fill="#FFFAF6" stroke="#E6D3C9" stroke-width="2"/><circle r="3.5" fill="#DDB892"/></g>
+</defs>
+<rect width="1000" height="1250" fill="url(#cover-bg)"/>
+<path d="M190,1250V500A310,310 0 0 1 810,500V1250Z" fill="url(#cover-arch)"/>
+<path d="M216,1250V500A284,284 0 0 1 784,500V1250" fill="none" stroke="#C9A27E" stroke-width="3" stroke-dasharray="0 14" stroke-linecap="round"/>
+<g fill="#9DB4A0">
+<use href="#cover-leaf" transform="translate(770,262) rotate(-130) scale(.8)"/>
+<use href="#cover-leaf" transform="translate(770,262) rotate(-40) scale(.7)"/>
+<use href="#cover-leaf" transform="translate(836,330) rotate(60) scale(.6)"/>
+</g>
+<use href="#cover-rose" transform="translate(836,330) scale(.62)" fill="#E7B7BC" color="#C98B95"/>
+<use href="#cover-rose" transform="translate(770,262) scale(.9)" fill="#B4576A" color="#8E3B4F"/>
+<ellipse cx="388" cy="444" rx="13" ry="24" fill="#C99673"/>
+<ellipse cx="612" cy="444" rx="13" ry="24" fill="#C99673"/>
+<path d="M410,698C352,712 292,722 262,740C236,756 226,790 224,840L214,1250H786L776,840C774,790 764,756 738,740C708,722 648,712 590,698C560,688 544,668 544,636V540H456V636C456,668 440,688 410,698Z" fill="url(#cover-skin)"/>
+<path d="M394,704C392,792 432,872 500,874C568,872 608,792 606,704C650,714 708,726 738,740C764,756 774,790 776,840L778,920C752,934 726,938 702,934L704,1250H214L224,840C226,790 236,756 262,740C292,726 350,714 394,704Z" fill="url(#cover-blouse)"/>
+<path d="M394,704C392,792 432,872 500,874C568,872 608,792 606,704M778,920C752,934 726,938 702,934" fill="none" stroke="#E3C08F" stroke-width="6" stroke-linecap="round"/>
+<path d="M398,702C350,714 292,722 262,740C236,756 226,790 224,840L214,1250H540C500,1060 446,860 398,702Z" fill="url(#cover-anchal)"/>
+<path d="M300,736C310,900 318,1080 322,1250M352,722C376,890 400,1080 420,1250" fill="none" stroke="#E6CEC1" stroke-width="3"/>
+<path d="M398,702C446,860 500,1060 540,1250H582C540,1060 482,860 414,700Z" fill="#B4576A"/>
+<path d="M406,701C456,860 514,1060 556,1250" fill="none" stroke="#E3C08F" stroke-width="3"/>
+<path d="M500,296C428,296 382,350 382,420C382,482 410,532 446,558H554C590,532 618,482 618,420C618,350 572,296 500,296Z" fill="url(#cover-hair)"/>
+<g fill="#C9A27E"><circle cx="390" cy="476" r="5"/><path d="M376,500C376,482 404,482 404,500Z"/><circle cx="390" cy="506" r="4"/><circle cx="610" cy="476" r="5"/><path d="M596,500C596,482 624,482 624,500Z"/><circle cx="610" cy="506" r="4"/></g>
+<circle cx="500" cy="548" r="60" fill="#2A181C"/>
+<path d="M470,530C486,510 522,512 530,536C538,560 516,576 496,570M462,566C476,590 510,596 530,586" fill="none" stroke="#5E3D43" stroke-width="4" stroke-linecap="round"/>
+<g>
+<use href="#cover-beli" x="500" y="480"/><use href="#cover-beli" x="532" y="487"/><use href="#cover-beli" x="557" y="507"/><use href="#cover-beli" x="568" y="537"/><use href="#cover-beli" x="443" y="507"/><use href="#cover-beli" x="432" y="537"/><use href="#cover-beli" x="468" y="487"/><use href="#cover-beli" x="434" y="569"/><use href="#cover-beli" x="448" y="596"/><use href="#cover-beli" x="472" y="613"/><use href="#cover-beli" x="502" y="618"/><use href="#cover-beli" x="530" y="609"/>
+</g>
+<use href="#cover-leaf" transform="translate(562,580) rotate(70) scale(.4)" fill="#9DB4A0"/>
+<use href="#cover-rose" transform="translate(560,580) scale(.4)" fill="#B4576A" color="#8E3B4F"/>
+<g fill="#9DB4A0">
+<use href="#cover-leaf" transform="translate(150,1120) rotate(-60) scale(1.2)"/>
+<use href="#cover-leaf" transform="translate(150,1120) rotate(-10) scale(1.1)"/>
+<use href="#cover-leaf" transform="translate(300,1210) rotate(30) scale(.9)"/>
+<use href="#cover-leaf" transform="translate(70,990) rotate(-110) scale(.8)"/>
+<use href="#cover-leaf" transform="translate(860,1110) rotate(60) scale(1.2)"/>
+<use href="#cover-leaf" transform="translate(860,1110) rotate(10) scale(1.1)"/>
+<use href="#cover-leaf" transform="translate(700,1220) rotate(-30) scale(.9)"/>
+<use href="#cover-leaf" transform="translate(940,980) rotate(110) scale(.8)"/>
+</g>
+<use href="#cover-rose" transform="translate(70,990) scale(.9)" fill="#E7B7BC" color="#C98B95"/>
+<use href="#cover-rose" transform="translate(300,1215) scale(1.1)" fill="#DDB892" color="#B88E68"/>
+<use href="#cover-rose" transform="translate(150,1130) scale(1.6)" fill="#B4576A" color="#8E3B4F"/>
+<use href="#cover-rose" transform="translate(940,985) scale(.9)" fill="#E7B7BC" color="#C98B95"/>
+<use href="#cover-rose" transform="translate(700,1225) scale(1.1)" fill="#E7B7BC" color="#C98B95"/>
+<use href="#cover-rose" transform="translate(860,1120) scale(1.6)" fill="#B4576A" color="#8E3B4F"/>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200">
+<defs>
+<radialGradient id="gallery-6-bg" cx=".5" cy=".48" r=".7"><stop offset="0" stop-color="#641628"/><stop offset=".6" stop-color="#4A0E1C"/><stop offset="1" stop-color="#2D0811"/></radialGradient>
+<linearGradient id="gallery-6-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8EED2"/><stop offset=".45" stop-color="#E2C275"/><stop offset="1" stop-color="#C8A252"/></linearGradient>
+<clipPath id="gallery-6-cut"><rect x="470" y="560" width="120" height="70"/></clipPath>
+<g id="gallery-6-bud"><ellipse cx="0" cy="-20" rx="10" ry="23" fill="#FAF5EB"/></g>
+<g id="gallery-6-stem" fill="none"><path d="M0 0V-420" stroke="#4E7C62" stroke-width="8"/>
+<use href="#gallery-6-bud" y="-420"/><use href="#gallery-6-bud" y="-380" transform="rotate(-28 0 -380)"/><use href="#gallery-6-bud" y="-350" transform="rotate(28 0 -350)"/><use href="#gallery-6-bud" y="-310" transform="rotate(-28 0 -310)"/><use href="#gallery-6-bud" y="-280" transform="rotate(28 0 -280)"/><use href="#gallery-6-bud" y="-240" transform="rotate(-28 0 -240)"/><use href="#gallery-6-bud" y="-210" transform="rotate(28 0 -210)"/><use href="#gallery-6-bud" y="-170" transform="rotate(-28 0 -170)"/></g>
+<g id="gallery-6-rose"><circle cx="5" cy="8" r="33" fill="#2D0811" opacity=".45"/><circle r="32" fill="#B3261E"/><path d="M2-4a6 6 0 1 0 6 8a13 13 0 0 0-14-16a20 20 0 0 0-17 22a24 24 0 0 0 26 20" fill="none" stroke="#641628" stroke-width="4.5" stroke-linecap="round"/></g>
+<radialGradient id="gallery-6-glow"><stop offset="0" stop-color="#F2B84B" stop-opacity=".28"/><stop offset="1" stop-color="#F2B84B" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="900" height="1200" fill="url(#gallery-6-bg)"/>
+<circle cx="470" cy="600" r="260" fill="url(#gallery-6-glow)"/>
+<use href="#gallery-6-stem" transform="translate(90 1260) rotate(22)"/>
+<use href="#gallery-6-stem" transform="translate(170 1270) rotate(10)"/>
+<use href="#gallery-6-stem" transform="translate(40 1250) rotate(34)"/>
+<use href="#gallery-6-stem" transform="translate(820 -60) rotate(202)"/>
+<use href="#gallery-6-stem" transform="translate(900 -40) rotate(214)"/>
+<g fill="none" stroke-linecap="round" stroke-dasharray="0 58">
+<path d="M-60 380C120 160 780 160 960 380" stroke="#FAF5EB" stroke-width="16" stroke-dasharray="0 24"/>
+</g>
+<g><use href="#gallery-6-rose" x="-60" y="600"/><use href="#gallery-6-rose" x="-26" y="647"/><use href="#gallery-6-rose" x="15" y="688"/><use href="#gallery-6-rose" x="62" y="722"/><use href="#gallery-6-rose" x="112" y="751"/><use href="#gallery-6-rose" x="165" y="775"/><use href="#gallery-6-rose" x="220" y="793"/><use href="#gallery-6-rose" x="276" y="807"/><use href="#gallery-6-rose" x="334" y="817"/><use href="#gallery-6-rose" x="392" y="823"/><use href="#gallery-6-rose" x="449" y="825"/><use href="#gallery-6-rose" x="507" y="823"/><use href="#gallery-6-rose" x="565" y="817"/><use href="#gallery-6-rose" x="622" y="808"/><use href="#gallery-6-rose" x="678" y="794"/><use href="#gallery-6-rose" x="733" y="776"/><use href="#gallery-6-rose" x="786" y="752"/><use href="#gallery-6-rose" x="837" y="723"/><use href="#gallery-6-rose" x="883" y="689"/><use href="#gallery-6-rose" x="925" y="648"/><use href="#gallery-6-rose" x="959" y="602"/></g>
+<g fill="none" stroke-width="20">
+<ellipse cx="420" cy="590" rx="100" ry="92" fill="none" stroke="#2D0811" opacity=".4" transform="translate(10 14)"/>
+<ellipse cx="520" cy="620" rx="92" ry="84" stroke="#2D0811" opacity=".4" transform="translate(10 14)"/>
+<ellipse cx="420" cy="590" rx="100" ry="92" stroke="url(#gallery-6-gold)"/>
+<ellipse cx="520" cy="620" rx="92" ry="84" stroke="url(#gallery-6-gold)"/>
+<ellipse cx="420" cy="590" rx="100" ry="92" stroke="url(#gallery-6-gold)" clip-path="url(#gallery-6-cut)"/>
+</g>
+<path d="M420 474L404 494L420 512L436 494Z" fill="#FAF5EB"/>
+<path d="M404 494H436" stroke="#E2C275" stroke-width="2"/>
+<path d="M454 456l6-14l6 14l14 6l-14 6l-6 14l-6-14l-14-6z" fill="#FAF5EB"/>
+</svg>

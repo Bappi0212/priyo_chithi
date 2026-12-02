@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+<defs>
+<linearGradient id="groom-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#641628"/><stop offset=".55" stop-color="#4A0E1C"/><stop offset="1" stop-color="#2D0811"/></linearGradient>
+<radialGradient id="groom-in" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#FAF5EB"/><stop offset=".6" stop-color="#F8EED2"/><stop offset="1" stop-color="#E2C275"/></radialGradient>
+<clipPath id="groom-cl"><path d="M150 1000V430C150 290 300 210 400 140C500 210 650 290 650 430V1000Z"/></clipPath>
+<g id="groom-cn" fill="none" stroke="#C8A252" stroke-width="2"><path d="M0 96A96 96 0 0 0 96 0M0 132A132 132 0 0 0 132 0"/><path d="M0 114A114 114 0 0 0 114 0" stroke-width="6" stroke-dasharray="0 16" stroke-linecap="round"/><path d="M0 52A52 52 0 0 0 52 0" stroke="#E2C275" stroke-width="3"/></g>
+</defs>
+<rect width="800" height="1000" fill="url(#groom-bg)"/>
+<path d="M150 1000V430C150 290 300 210 400 140C500 210 650 290 650 430V1000Z" fill="url(#groom-in)"/>
+<g clip-path="url(#groom-cl)"><g transform="translate(355 300)">
+<path d="M-40 316C-130 328-196 372-214 470L-236 720H256L238 480C226 398 172 344 74 318Z" fill="#641628"/>
+<path d="M92 340L110 720" stroke="#C8A252" stroke-width="5" stroke-dasharray="0 34" stroke-linecap="round" fill="none"/>
+<path d="M-46 330C-50 296-56 270-70 240C-98 200-104 140-90 90C-72 30-20 0 20 2C70 4 100 40 104 92C106 108 104 118 108 126C114 140 124 152 128 160C130 166 124 170 114 172C112 176 116 180 116 184C116 190 110 192 110 194C114 198 114 204 108 208C104 212 104 216 106 222C108 236 100 246 86 250C74 254 66 256 62 270L64 330Z" fill="#4A0E1C"/>
+<path d="M-50 300C-10 314 30 314 66 300L70 346C30 358-14 358-54 346Z" fill="#641628"/>
+<path d="M-50 300C-10 314 30 314 66 300M-54 346C-14 358 30 358 70 346" fill="none" stroke="#C8A252" stroke-width="5"/>
+<path d="M108 90C116 20 74-44-4-46C-86-46-128 18-114 112L-102 152C-40 124 40 104 108 90Z" fill="#C8A252"/>
+<path d="M-108 128C-40 100 40 80 110 66M-112 96C-40 66 40 48 108 36M-110 62C-40 34 40 18 100 8" fill="none" stroke="#E2C275" stroke-width="7"/>
+<path d="M-104 152C-40 124 40 104 108 90" fill="none" stroke="#641628" stroke-width="6"/>
+<path d="M64-24C68-72 102-108 146-118C122-86 102-54 64-24Z" fill="#641628"/><path d="M66-30C84-64 106-86 132-104" fill="none" stroke="#C8A252" stroke-width="3"/>
+<circle cx="66" cy="-14" r="14" fill="#B3261E" stroke="#F8EED2" stroke-width="5"/>
+</g></g>
+<path d="M150 1000V430C150 290 300 210 400 140C500 210 650 290 650 430V1000Z" fill="none" stroke="#C8A252" stroke-width="6"/>
+<path d="M137 1000V430C137 282 293 197 400 125C507 197 663 282 663 430V1000" fill="none" stroke="#E2C275" stroke-width="5" stroke-dasharray="0 15" stroke-linecap="round"/>
+<path d="M124 1000V430C124 274 286 184 400 110C514 184 676 274 676 430V1000" fill="none" stroke="#C8A252" stroke-width="2"/>
+<path d="M400 98C384 78 384 56 400 34C416 56 416 78 400 98Z" fill="#C8A252"/>
+<circle cx="400" cy="20" r="5" fill="#E2C275"/><circle cx="372" cy="70" r="4" fill="#E2C275"/><circle cx="428" cy="70" r="4" fill="#E2C275"/>
+<use href="#groom-cn"/><use href="#groom-cn" transform="matrix(-1 0 0 1 800 0)"/>
+</svg>

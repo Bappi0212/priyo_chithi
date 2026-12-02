@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200">
+<title>Kites flying in a bright sky</title>
+<defs>
+<linearGradient id="g4-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7CCBF1"/><stop offset=".65" stop-color="#C8EAFA"/><stop offset="1" stop-color="#FFF7EE"/></linearGradient>
+<filter id="g4-sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#3B2A3D" flood-opacity=".15"/></filter>
+<path id="g4-l" d="M0-200L-160 0L0 200Z"/>
+<path id="g4-r" d="M0-200L160 0L0 200Z"/>
+<path id="g4-t" d="M0 192L-38 250H38Z"/>
+<path id="g4-f" d="M-160 0Q0-80 160 0M0-200V200" fill="none" stroke="#3B2A3D" stroke-opacity=".25" stroke-width="4"/>
+</defs>
+<rect width="900" height="1200" fill="url(#g4-bg)"/>
+<circle cx="700" cy="190" r="96" fill="#FFE3A3"/>
+<g fill="none" stroke="#3B2A3D" stroke-opacity=".4" stroke-width="3">
+<path d="M470 470Q330 820 120 1210"/><path d="M190 330Q200 700 60 1210"/><path d="M700 810Q560 1000 330 1210"/>
+</g>
+<g filter="url(#g4-sh)">
+<g transform="translate(190 300) rotate(-12) scale(.42)"><use href="#g4-l" fill="#C9B6F7"/><use href="#g4-r" fill="#A38BE6"/><use href="#g4-t" fill="#FF8FA3"/><use href="#g4-f"/></g>
+<g transform="translate(700 760) rotate(10) scale(.55)"><use href="#g4-l" fill="#B8E6C1"/><use href="#g4-r" fill="#7FCB97"/><use href="#g4-t" fill="#FFD27A"/><use href="#g4-f"/></g>
+<g transform="translate(470 450) rotate(-6)"><use href="#g4-l" fill="#FFD27A"/><use href="#g4-r" fill="#FF8FA3"/><path d="M-80 100H80L0 200Z" fill="#E8587C"/><circle cy="-78" r="30" fill="#FFF7EE"/><use href="#g4-t" fill="#E8587C"/><use href="#g4-f"/></g>
+</g>
+<path d="M-40 1210V1110A90 90 0 0 1 120 1060A120 120 0 0 1 340 1080A80 80 0 0 1 470 1120A110 110 0 0 1 680 1070A100 100 0 0 1 880 1090A70 70 0 0 1 960 1140V1210Z" fill="#fff"/>
+</svg>
