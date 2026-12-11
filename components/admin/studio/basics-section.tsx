@@ -2,6 +2,7 @@
 
 import { CalendarClock, X } from "lucide-react";
 import { Button, Field, IconButton, Input, Switch, Textarea } from "@/components/ui";
+import { useNow } from "@/lib/hooks/use-now";
 import { dhakaToEpochMs, formatBnDateTimeFromIso } from "@/lib/bn";
 import { LIMITS } from "@/lib/constants";
 import type { StudioDraft } from "./model";
@@ -49,6 +50,9 @@ export function BasicsFields({
   isDemo,
 }: BasicsFieldsProps) {
   const expiresIso = localToIso(draft.expires_local);
+  // Null until hydrated, so the server HTML and the first client render agree.
+  const nowMs = useNow(60_000);
+  const expiryPassed = expiresIso !== null && nowMs !== null && Date.parse(expiresIso) <= nowMs;
 
   return (
     <div className="space-y-6">
@@ -96,10 +100,18 @@ export function BasicsFields({
           name="is_active"
           checked={draft.is_active}
           onCheckedChange={(checked) => onChange({ is_active: checked })}
-          label={draft.is_active ? "Link is live · চালু" : "Link is paused · বন্ধ"}
+          label={
+            draft.is_active
+              ? expiryPassed
+                ? "Switched on · চালু"
+                : "Link is live · চালু"
+              : "Link is paused · বন্ধ"
+          }
           description={
             draft.is_active
-              ? "Guests can open the page."
+              ? expiryPassed
+                ? "The expiry date below has passed, so guests see the “closed” letter."
+                : "Guests can open the page."
               : "Guests see a gentle “this invitation is resting” letter instead."
           }
         />
@@ -111,7 +123,9 @@ export function BasicsFields({
         error={errors.expires_at}
         hint={
           expiresIso
-            ? `Closes on ${formatBnDateTimeFromIso(expiresIso)} (Dhaka time).`
+            ? expiryPassed
+              ? `Closed on ${formatBnDateTimeFromIso(expiresIso)} (Dhaka time). Guests now see the “closed” letter — move or clear the date to reopen it.`
+              : `Closes on ${formatBnDateTimeFromIso(expiresIso)} (Dhaka time).`
             : "Dhaka time. Leave empty to keep the link open forever."
         }
       >

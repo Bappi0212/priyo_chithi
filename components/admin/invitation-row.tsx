@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  CalendarClock,
   Check,
   ExternalLink,
   Link2,
@@ -20,7 +21,7 @@ import {
   Switch,
   useToast,
 } from "@/components/ui";
-import { formatBnDateFromIso } from "@/lib/bn";
+import { formatBnDateFromIso, formatBnDateTimeFromIso } from "@/lib/bn";
 import { TYPE_LABELS } from "@/lib/invitation";
 import { displayLink, getShareOrigin } from "@/lib/site";
 import { resolveTheme, themeStyle } from "@/lib/themes";
@@ -75,6 +76,9 @@ export function InvitationRow({
   const shortLink = displayLink(domain, item.slug);
   const liveLink = () => `${getShareOrigin(domain)}/${item.slug}`;
   const statusId = `status-${item.id}`;
+  const expiryId = `expiry-${item.id}`;
+  // Paused wins over expired: the switch is the owner's own decision.
+  const status = !item.isActive ? "paused" : item.isExpired ? "expired" : "live";
 
   const copied = (description: string) => () =>
     toast.success({ title: "কপি হয়েছে", description });
@@ -131,6 +135,7 @@ export function InvitationRow({
               {theme.name_en}
             </Badge>
             {item.isDemo ? <Badge tone="gold">Demo</Badge> : null}
+            {item.isExpired ? <Badge tone="danger">Expired</Badge> : null}
           </div>
           <p className="mt-2 flex items-start gap-1.5 text-[15px] leading-[1.6] text-ink-700">
             <Link2 aria-hidden="true" className="mt-1 size-4 shrink-0 text-gold-600" />
@@ -139,6 +144,21 @@ export function InvitationRow({
           <p className="text-[15px] leading-[1.6] text-ink-500">
             Created {formatBnDateFromIso(item.createdAt)}
           </p>
+          {item.expiresAt ? (
+            <p
+              id={expiryId}
+              className={cn(
+                "mt-0.5 flex items-start gap-1.5 text-[15px] leading-[1.6]",
+                item.isExpired ? "font-medium text-red-800" : "text-ink-600",
+              )}
+            >
+              <CalendarClock aria-hidden="true" className="mt-1 size-4 shrink-0" />
+              <span className="min-w-0">
+                {item.isExpired ? "Closed" : "Closes"} {formatBnDateTimeFromIso(item.expiresAt)}
+                {item.isExpired ? " — Edit to reopen" : ""}
+              </span>
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -146,6 +166,7 @@ export function InvitationRow({
         <div className="flex items-center gap-2.5">
           <Switch
             aria-labelledby={statusId}
+            aria-describedby={item.expiresAt ? expiryId : undefined}
             checked={item.isActive}
             disabled={busy}
             onCheckedChange={(next) => onToggleActive(item, next)}
@@ -154,11 +175,13 @@ export function InvitationRow({
             id={statusId}
             className={cn(
               "inline-flex items-center gap-1.5 text-base leading-[1.5] font-semibold",
-              item.isActive ? "text-emerald-800" : "text-ink-600",
+              status === "live" && "text-emerald-800",
+              status === "paused" && "text-ink-600",
+              status === "expired" && "text-red-800",
             )}
           >
             {busy ? <Spinner size="1em" /> : null}
-            {item.isActive ? "Active" : "Paused"}
+            {status === "live" ? "Active" : status === "paused" ? "Paused" : "Expired"}
           </span>
         </div>
         <div className="text-end xl:text-start">

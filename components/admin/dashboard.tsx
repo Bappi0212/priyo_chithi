@@ -94,7 +94,8 @@ export function Dashboard({ invitations, domain }: DashboardProps) {
     items.filter((item) => item.type === type).length;
   const totals = {
     links: items.length,
-    active: items.filter((item) => item.isActive).length,
+    // "Active" = guests can open it right now: switched on and not past its closing time.
+    active: items.filter((item) => item.isActive && !item.isExpired).length,
     weddings: count("wedding"),
     birthdayInvites: count("birthday_invite"),
     birthdayWishes: count("birthday_wish"),

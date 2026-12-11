@@ -1,5 +1,6 @@
 import {
   createEmptyContent,
+  getAvailability,
   getDisplayName,
   getDisplayNameEn,
 } from "@/lib/invitation";
@@ -28,6 +29,10 @@ export interface DashboardInvitation {
   displayName: string;
   initial: string;
   isActive: boolean;
+  /** ISO instant the link closes, or `null` when it never expires. */
+  expiresAt: string | null;
+  /** The closing time had already passed when the dashboard was loaded. */
+  isExpired: boolean;
   isDemo: boolean;
   createdAt: string;
   coverUrl: string | null;
@@ -52,6 +57,7 @@ function toDeliverySource(invitation: Invitation): DeliverySource {
 
 export function toDashboardInvitation(
   summary: InvitationSummary,
+  nowMs: number,
 ): DashboardInvitation {
   const displayName = getDisplayName(summary);
   return {
@@ -63,6 +69,10 @@ export function toDashboardInvitation(
     displayName,
     initial: firstGrapheme(displayName, "প"),
     isActive: summary.is_active,
+    expiresAt: summary.expires_at,
+    // Judged on expiry alone: the pause switch is a separate, manual state.
+    isExpired:
+      getAvailability({ is_active: true, expires_at: summary.expires_at }, nowMs) === "expired",
     isDemo: summary.is_demo,
     createdAt: summary.created_at,
     coverUrl: summary.content.cover?.url ?? null,

@@ -220,8 +220,8 @@ export interface CandleCakeProps {
 
 /**
  * The birthday cake with candles to blow out. Tap a candle to blow it out,
- * or "ফুঁ দাও" to blow the rest out one by one; when the last flame dies the
- * page celebrates and the hidden surprise note opens. "আবার জ্বালাও" relights
+ * or "ফুঁ দিন" to blow the rest out one by one; when the last flame dies the
+ * page celebrates and the hidden surprise note opens. "আবার জ্বালান" relights
  * everything to play again. Works fully offline (studio preview included).
  */
 export function CandleCake({ count, surpriseNote, senderName, theme, className }: CandleCakeProps) {
@@ -299,9 +299,9 @@ export function CandleCake({ count, surpriseNote, senderName, theme, className }
   };
 
   let status: string;
-  if (!touched) status = "মোমবাতিতে আলতো করে ছোঁয়া দাও — একটা একটা করে নিভে যাবে।";
-  else if (allOut) status = "সব মোমবাতি নিভে গেছে! নিচে তোমার জন্য একটা চমক খুলে গেছে।";
-  else if (outCount === 0) status = "মোমবাতিগুলো আবার জ্বলে উঠেছে। চোখ বন্ধ করো, আরেকবার উইশ করো!";
+  if (!touched) status = "মোমবাতিতে আলতো করে ছুঁয়ে দিন — একটা একটা করে নিভে যাবে।";
+  else if (allOut) status = "সব মোমবাতি নিভে গেছে! নিচে একটা ছোট্ট চমক খুলে গেছে।";
+  else if (outCount === 0) status = "মোমবাতিগুলো আবার জ্বলে উঠেছে। চোখ বন্ধ করুন, আরেকবার উইশ করুন!";
   else status = `${toBnDigits(outCount)}টি নিভেছে, জ্বলছে আর ${toBnDigits(litCount)}টি।`;
 
   return (
@@ -366,7 +366,7 @@ export function CandleCake({ count, surpriseNote, senderName, theme, className }
             leftIcon={<RotateCcw aria-hidden="true" />}
             onClick={relight}
           >
-            আবার জ্বালাও
+            আবার জ্বালান
           </Button>
         ) : (
           <Button
@@ -378,7 +378,7 @@ export function CandleCake({ count, surpriseNote, senderName, theme, className }
             onClick={blowAll}
             className="min-w-44"
           >
-            ফুঁ দাও
+            ফুঁ দিন
           </Button>
         )}
       </div>

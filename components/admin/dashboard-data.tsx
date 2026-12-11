@@ -11,7 +11,7 @@ export async function DashboardData() {
   const data = await getDashboardData();
   return (
     <Dashboard
-      invitations={data.invitations.map(toDashboardInvitation)}
+      invitations={data.invitations.map((item) => toDashboardInvitation(item, data.nowMs))}
       domain={data.settings.domain}
     />
   );

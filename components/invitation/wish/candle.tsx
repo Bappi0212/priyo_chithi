@@ -56,7 +56,7 @@ export function Candle({ index, lit, onBlow, colors, reducedMotion, style, back 
   const flameId = `${uid}-flame`;
   const haloId = `${uid}-halo`;
   const number = toBnDigits(index + 1);
-  const label = lit ? `মোমবাতি ${number} — জ্বলছে, ফুঁ দিয়ে নেভাও` : `মোমবাতি ${number} — নিভে গেছে`;
+  const label = lit ? `মোমবাতি ${number} — জ্বলছে, ফুঁ দিয়ে নেভান` : `মোমবাতি ${number} — নিভে গেছে`;
 
   return (
     <button

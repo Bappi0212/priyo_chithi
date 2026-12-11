@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getAvailability } from "../invitation";
 import { getRepository, EMPTY_WISH_STATS, type StorageMode } from "../storage";
 import type {
   GuestWish,
@@ -27,6 +28,8 @@ export interface DashboardData {
   };
   settings: SiteSettings;
   storageMode: StorageMode;
+  /** Epoch ms the dashboard was assembled at — what "expired" is judged against. */
+  nowMs: number;
 }
 
 export async function getDashboardData(): Promise<DashboardData> {
@@ -37,6 +40,7 @@ export async function getDashboardData(): Promise<DashboardData> {
     repository.getSettings(),
   ]);
 
+  const nowMs = Date.now();
   const summaries: InvitationSummary[] = invitations.map((invitation) => ({
     ...invitation,
     stats: stats[invitation.id] ?? EMPTY_WISH_STATS,
@@ -46,7 +50,7 @@ export async function getDashboardData(): Promise<DashboardData> {
     invitations: summaries,
     totals: {
       links: summaries.length,
-      active: summaries.filter((item) => item.is_active).length,
+      active: summaries.filter((item) => getAvailability(item, nowMs) === "live").length,
       weddings: summaries.filter((item) => item.type === "wedding").length,
       birthdayInvites: summaries.filter((item) => item.type === "birthday_invite").length,
       birthdayWishes: summaries.filter((item) => item.type === "birthday_wish").length,
@@ -54,6 +58,7 @@ export async function getDashboardData(): Promise<DashboardData> {
     },
     settings,
     storageMode: repository.mode,
+    nowMs,
   };
 }
 

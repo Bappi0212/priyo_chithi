@@ -70,7 +70,9 @@ export function WishWall({
   const rsvp = invitation.content.rsvp_enabled && hasEvents(invitation.type);
   const isWishPage = invitation.type === "birthday_wish";
 
-  const defaultTitle = rsvp ? "শুভেচ্ছা জানান ও উপস্থিতি নিশ্চিত করুন" : "শুভেচ্ছা জানান";
+  // Wedding cards use the traditional word শুভকামনা; birthday pages say শুভেচ্ছা.
+  const wishWord = invitation.type === "wedding" ? "শুভকামনা" : "শুভেচ্ছা";
+  const defaultTitle = rsvp ? `${wishWord} জানান ও উপস্থিতি নিশ্চিত করুন` : `${wishWord} জানান`;
   // A wish letter is about one person, so its wall speaks of them by name.
   const name = isWishPage ? getDisplayName(invitation) : "";
   const genitive = name ? bnGenitive(name) : "";

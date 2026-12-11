@@ -16,7 +16,7 @@ export interface CandleSectionProps {
   className?: string;
 }
 
-/** "মোমবাতি নিভিয়ে উইশ করো" — the candle-blowing surprise as a page section. */
+/** "মোমবাতি নিভিয়ে উইশ করুন" — the candle-blowing surprise as a page section. */
 export function CandleSection({ candleCount, surpriseNote, senderName, theme, className }: CandleSectionProps) {
   const headingId = useId();
   const dark = theme.tone === "dark";
@@ -32,8 +32,8 @@ export function CandleSection({ candleCount, surpriseNote, senderName, theme, cl
       <SectionHeading
         id={headingId}
         eyebrow="Make a Wish"
-        title="মোমবাতি নিভিয়ে উইশ করো"
-        subtitle={`চোখ বন্ধ করে মনে মনে একটা ইচ্ছে করো, তারপর ফুঁ দিয়ে নিভিয়ে দাও ${
+        title="মোমবাতি নিভিয়ে উইশ করুন"
+        subtitle={`চোখ বন্ধ করে মনে মনে একটা ইচ্ছে করুন, তারপর ফুঁ দিয়ে নিভিয়ে দিন ${
           clampCandleCount(candleCount) === 1 ? "মোমবাতিটা" : "সবকটা মোমবাতি"
         }।`}
         ornament={theme.ornament}
