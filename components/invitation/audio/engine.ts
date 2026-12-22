@@ -16,6 +16,11 @@ import { getMelody, type Melody, type MelodyPreset } from "./melodies";
  *
  * The engine is a plain object with a tiny subscribe/snapshot API so React
  * can read `playing` through `useSyncExternalStore`.
+ *
+ * `setDucked(true)` lowers the music to a tenth of its level while a
+ * voiceover speaks (and lifts it again afterwards). It works whether or not
+ * music is playing, and `start()` honours it, so music can fade in already
+ * ducked.
  */
 
 export interface AmbientSource {
@@ -49,6 +54,10 @@ const FADE_IN_S = 1.6;
 const FADE_OUT_S = 0.5;
 const LOOK_AHEAD_S = 0.25;
 const TICK_MS = 40;
+/** Ducked level as a fraction of the normal one. */
+const DUCK_FACTOR = 0.1;
+const DUCK_DOWN_S = 0.35;
+const DUCK_UP_S = 1.2;
 
 function midiToHz(midi: number): number {
   return 440 * 2 ** ((midi - 69) / 12);
@@ -76,6 +85,9 @@ export class AmbientEngine {
   private source: AmbientSource = { url: null, preset: "wedding" };
   private fileFailed = false;
   private resumeWhenVisible = false;
+  private ducked = false;
+  /** Which source is sounding right now. */
+  private mode: "file" | "synth" | null = null;
 
   // Web Audio
   private context: AudioContext | null = null;
@@ -90,6 +102,10 @@ export class AmbientEngine {
   // <audio>
   private element: HTMLAudioElement | null = null;
   private fadeTimer: ReturnType<typeof setInterval> | null = null;
+  /** `false` where `volume` is read-only (iOS): ducking pauses the element instead. */
+  private volumeWritable: boolean | null = null;
+  /** The element is paused only because the music is ducked. */
+  private duckPaused = false;
 
   /* ---------------------------- store API ---------------------------- */
 
@@ -139,6 +155,20 @@ export class AmbientEngine {
     else this.start(source);
   }
 
+  /**
+   * Lower the music to 10% (ramping down over 0.35 s) or bring it back
+   * (over 1.2 s). Works while stopped too: the next `start()` fades in at
+   * the ducked level. Never changes `playing`.
+   */
+  setDucked(ducked: boolean): void {
+    if (this.ducked === ducked) return;
+    this.ducked = ducked;
+    if (!this.playing) return;
+    const seconds = ducked ? DUCK_DOWN_S : DUCK_UP_S;
+    if (this.mode === "synth") this.rampMaster(this.synthLevel(), seconds);
+    else if (this.mode === "file") this.duckFile(seconds);
+  }
+
   /** Pause while the tab is hidden; resume on return only if it was playing. */
   setHidden(hidden: boolean): void {
     if (hidden) {
@@ -155,6 +185,8 @@ export class AmbientEngine {
   /** Stop everything and release the audio context and element. The engine stays reusable. */
   dispose(): void {
     this.resumeWhenVisible = false;
+    this.mode = null;
+    this.duckPaused = false;
     this.setPlaying(false);
     this.clearTimers();
     this.teardownElement();
@@ -171,8 +203,58 @@ export class AmbientEngine {
   /* ------------------------------ internals --------------------------- */
 
   private halt(): void {
+    this.mode = null;
     this.stopSynth();
     this.stopFile();
+  }
+
+  private synthLevel(): number {
+    return MASTER_LEVEL * (this.ducked ? DUCK_FACTOR : 1);
+  }
+
+  private fileLevel(): number {
+    return FILE_LEVEL * (this.ducked ? DUCK_FACTOR : 1);
+  }
+
+  private rampMaster(target: number, seconds: number): void {
+    const context = this.context;
+    const master = this.master;
+    if (!context || !master || context.state === "closed") return;
+    const now = context.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(master.gain.value, now);
+    master.gain.linearRampToValueAtTime(target, now + seconds);
+  }
+
+  /** Detect a read-only `volume` (iOS ignores writes) by writing and reading back. */
+  private canSetVolume(element: HTMLAudioElement): boolean {
+    if (this.volumeWritable !== null) return this.volumeWritable;
+    const before = element.volume;
+    const probe = before > 0.5 ? 0.25 : 0.75;
+    try {
+      element.volume = probe;
+      this.volumeWritable = Math.abs(element.volume - probe) < 0.01;
+      element.volume = before;
+    } catch {
+      this.volumeWritable = false;
+    }
+    return this.volumeWritable;
+  }
+
+  private duckFile(seconds: number): void {
+    const element = this.element;
+    if (!element) return;
+    if (this.canSetVolume(element)) {
+      this.fadeElement(this.fileLevel(), seconds);
+      return;
+    }
+    if (this.ducked) {
+      this.duckPaused = true;
+      element.pause();
+    } else if (this.duckPaused) {
+      this.duckPaused = false;
+      element.play().catch(() => undefined);
+    }
   }
 
   private clearTimers(): void {
@@ -222,10 +304,11 @@ export class AmbientEngine {
     this.connectRoom(context, bus, master);
     this.bus = bus;
 
+    this.mode = "synth";
     const now = context.currentTime;
     master.gain.cancelScheduledValues(now);
     master.gain.setValueAtTime(master.gain.value, now);
-    master.gain.linearRampToValueAtTime(MASTER_LEVEL, now + FADE_IN_S);
+    master.gain.linearRampToValueAtTime(this.synthLevel(), now + FADE_IN_S);
 
     this.melody = getMelody(this.source.preset);
     this.nextIndex = 0;
@@ -362,17 +445,31 @@ export class AmbientEngine {
       this.element = element;
     }
 
+    this.mode = "file";
+    this.duckPaused = false;
     element.volume = 0;
+    // Without a writable volume, ducked music cannot be quiet: start it muted to unlock the
+    // element inside this gesture, then hold it paused until the voice is done.
+    const holdForDuck = this.ducked && !this.canSetVolume(element);
+    if (holdForDuck) element.muted = true;
     const attempt = element.play();
-    this.fadeElement(FILE_LEVEL, FADE_IN_S);
+    this.fadeElement(this.fileLevel(), FADE_IN_S);
     attempt
       .then(() => {
+        if (holdForDuck) {
+          element.muted = false;
+          if (this.ducked && this.playing && this.element === element) {
+            this.duckPaused = true;
+            element.pause();
+          }
+        }
         // The file plays: the unlocked context is not needed right now.
         if (context && context.state === "running" && !this.bus) {
           context.suspend().catch(() => undefined);
         }
       })
       .catch((error: unknown) => {
+        if (holdForDuck) element.muted = false;
         if (error instanceof DOMException && error.name === "NotAllowedError") {
           this.stop();
           return;
@@ -386,6 +483,7 @@ export class AmbientEngine {
     if (this.fileFailed) return;
     this.fileFailed = true;
     this.teardownElement();
+    this.mode = null;
     if (this.playing) {
       try {
         this.startSynth();
@@ -421,6 +519,7 @@ export class AmbientEngine {
   private stopFile(): void {
     const element = this.element;
     if (!element) return;
+    this.duckPaused = false;
     this.fadeElement(0, FADE_OUT_S, () => {
       if (!this.playing) element.pause();
     });

@@ -15,6 +15,15 @@ import { FloatingControls } from "./FloatingControls";
 import { InvitationTemplate } from "./templates";
 import type { InvitationExperienceProps } from "./types";
 import { UnavailableLetter } from "./UnavailableLetter";
+import {
+  HERO_DWELL_MS,
+  VOICE_AUTOSTART_DELAY_MS,
+  VoiceFollow,
+  VoiceProvider,
+  useVoiceMuted,
+  useVoiceSetup,
+  useVoiceStatus,
+} from "./voice";
 
 type Phase = "closed" | "opening" | "open";
 
@@ -43,8 +52,9 @@ const CONFETTI_DELAY_MS = 950;
 
 /**
  * The public invitation experience: themed page root, the envelope intro,
- * ambient music, celebration confetti, floating controls, and the switch to
- * the "unavailable" letter when a link expires while it is open.
+ * ambient music, the letter's voiceover (birthday wishes), celebration
+ * confetti, floating controls, and the switch to the "unavailable" letter
+ * when a link expires while it is open.
  */
 export function InvitationExperience({
   invitation,
@@ -73,7 +83,19 @@ export function InvitationExperience({
     url: invitation.content.music_url,
     preset: getMelodyPreset(invitation.type),
   });
-  const { start: startMusic, stop: stopMusic } = audio;
+  const { start: startMusic, stop: stopMusic, setDucked: setMusicDucked } = audio;
+
+  // Voiceover (birthday wish letters). Primed inside the envelope tap, started once the letter is out.
+  const voice = useVoiceSetup(invitation, preview);
+  const { engine: voiceEngine, available: voiceAvailable } = voice;
+  const voiceStatus = useVoiceStatus(voiceEngine);
+  const voiceMuted = useVoiceMuted(voiceEngine);
+  const voiceRunning = voiceStatus === "playing" || voiceStatus === "loading";
+  const voiceOn = voiceRunning && !voiceMuted;
+  const autostartVoice = voiceAvailable && !preview;
+  /** Between the envelope tap and the autostart's outcome, the music stays ducked. */
+  const [voicePending, setVoicePending] = useState(false);
+  const voiceAudible = voiceAvailable && (voiceOn || (voicePending && !voiceMuted));
 
   // Paused links are known without a clock; expiry is re-checked every minute once hydrated.
   let availability: InvitationAvailability = "live";
@@ -99,6 +121,12 @@ export function InvitationExperience({
     setPhase("opening");
     window.scrollTo(0, 0);
     // Must stay synchronous: browsers only allow audio to start inside the user gesture.
+    if (autostartVoice) {
+      voiceEngine.prime();
+      setVoicePending(true);
+      // Music fades in already ducked under the coming voice.
+      setMusicDucked(true);
+    }
     if (!preview && musicEnabled) startMusic();
     if (celebrates) {
       celebration.fire(theme.confetti, {
@@ -106,12 +134,45 @@ export function InvitationExperience({
         delayMs: reducedMotion ? 0 : CONFETTI_DELAY_MS,
       });
     }
-  }, [celebrates, celebration, musicEnabled, preview, reducedMotion, startMusic, theme.confetti]);
+  }, [
+    autostartVoice,
+    celebrates,
+    celebration,
+    musicEnabled,
+    preview,
+    reducedMotion,
+    setMusicDucked,
+    startMusic,
+    theme.confetti,
+    voiceEngine,
+  ]);
 
   const handleOpened = useCallback(() => {
     setPhase("open");
     contentRef.current?.focus({ preventScroll: true });
-  }, []);
+    if (!autostartVoice || !startedRef.current) return;
+    // If the browser refuses, the music comes back up and the player invites a tap.
+    void voiceEngine
+      .autostart({ delayMs: VOICE_AUTOSTART_DELAY_MS, dwellMs: HERO_DWELL_MS })
+      .finally(() => setVoicePending(false));
+  }, [autostartVoice, voiceEngine]);
+
+  const handleVoiceToggle = useCallback(() => {
+    const status = voiceEngine.getStatus();
+    const audible = (status === "playing" || status === "loading") && !voiceEngine.isMuted();
+    if (audible) {
+      voiceEngine.pause();
+      return;
+    }
+    voiceEngine.setMuted(false);
+    if (status === "ended") voiceEngine.replay();
+    else if (status !== "playing" && status !== "loading") void voiceEngine.play();
+  }, [voiceEngine]);
+
+  // The music steps back while the voice speaks, and returns when it stops.
+  useEffect(() => {
+    setMusicDucked(voiceAudible);
+  }, [voiceAudible, setMusicDucked]);
 
   // Stop any running confetti when the route is hidden or unmounted.
   useEffect(() => () => celebration.stop(), [celebration]);
@@ -120,9 +181,10 @@ export function InvitationExperience({
   useEffect(() => {
     if (!live) {
       stopMusic();
+      voiceEngine.pause();
       celebration.stop();
     }
-  }, [live, stopMusic, celebration]);
+  }, [live, stopMusic, celebration, voiceEngine]);
 
   if (!live) {
     return <UnavailableLetter reason={availability === "expired" ? "expired" : "paused"} />;
@@ -150,42 +212,62 @@ export function InvitationExperience({
         <style>{NOSCRIPT_CSS}</style>
       </noscript>
 
-      <main
-        ref={contentRef}
-        id="invitation-content"
-        tabIndex={-1}
-        inert={concealed}
-        aria-hidden={concealed || undefined}
-        className="outline-none"
-      >
-        <InvitationTemplate
-          invitation={invitation}
-          theme={theme}
-          wishes={wishes}
-          brand={brand}
-          mode={mode}
-          opened={opened}
-          pageUrl={pageUrl}
-        />
-      </main>
+      <VoiceProvider value={voice}>
+        <main
+          ref={contentRef}
+          id="invitation-content"
+          tabIndex={-1}
+          inert={concealed}
+          aria-hidden={concealed || undefined}
+          className="outline-none"
+        >
+          <InvitationTemplate
+            invitation={invitation}
+            theme={theme}
+            wishes={wishes}
+            brand={brand}
+            mode={mode}
+            opened={opened}
+            pageUrl={pageUrl}
+          />
+        </main>
 
-      {phase !== "open" && (
-        <EnvelopeIntro
-          invitation={invitation}
-          theme={theme}
-          onOpen={handleOpen}
-          onOpened={handleOpened}
+        {phase !== "open" && (
+          <EnvelopeIntro
+            invitation={invitation}
+            theme={theme}
+            onOpen={handleOpen}
+            onOpened={handleOpened}
+            reducedMotion={reducedMotion}
+          />
+        )}
+
+        {voiceAvailable && voice.alignment ? (
+          <VoiceFollow
+            enabled={phase === "open"}
+            reducedMotion={reducedMotion}
+            clearance={audio.available || shareHref ? "narrow" : "wide"}
+          />
+        ) : null}
+
+        <FloatingControls
+          visible={phase === "open"}
+          tone={theme.tone}
+          voice={
+            voiceAvailable
+              ? {
+                  on: voiceOn,
+                  speaking: voiceStatus === "playing" && !voiceMuted,
+                  loading: voiceStatus === "loading",
+                  onToggle: handleVoiceToggle,
+                }
+              : null
+          }
+          music={audio.available ? { playing: audio.playing, onToggle: audio.toggle } : null}
+          shareHref={shareHref}
           reducedMotion={reducedMotion}
         />
-      )}
-
-      <FloatingControls
-        visible={phase === "open"}
-        tone={theme.tone}
-        music={audio.available ? { playing: audio.playing, onToggle: audio.toggle } : null}
-        shareHref={shareHref}
-        reducedMotion={reducedMotion}
-      />
+      </VoiceProvider>
     </div>
   );
 }

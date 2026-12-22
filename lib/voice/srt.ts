@@ -89,13 +89,13 @@ export function parseSrt(source: string | null | undefined): SrtCue[] {
       if (current) {
         // A cue number written without a blank line before it ends up as the
         // previous cue's last text line.
-        const last = current.lines[current.lines.length - 1];
+        const last: string | undefined = current.lines[current.lines.length - 1];
         if (last !== undefined && /^\s*\d+\s*$/.test(last)) {
           current.lines.pop();
           index = Number(last);
         }
       } else {
-        const last = pending[pending.length - 1];
+        const last: string | undefined = pending[pending.length - 1];
         if (last !== undefined && /^\s*\d+\s*$/.test(last)) index = Number(last);
       }
       pending = [];

@@ -2,13 +2,15 @@
 
 import { motion } from "framer-motion";
 import { Heart } from "lucide-react";
-import type { CSSProperties } from "react";
+import { useMemo, type CSSProperties } from "react";
 import { WaxSeal } from "@/components/brand";
 import { ThemeOrnament } from "@/components/ornaments";
 import { EASE_LUXE, getInitial, Paragraphs, usePrefersReducedMotion } from "@/components/invitation/sections";
+import { useVoice, VoicedLetter, VoicePlayerBar } from "@/components/invitation/voice";
 import { formatBnDate } from "@/lib/bn";
 import type { ThemeDefinition } from "@/lib/themes";
-import { cn } from "@/lib/utils";
+import { cn, splitParagraphs } from "@/lib/utils";
+import { letterBlocks } from "@/lib/voice";
 import { Signature } from "./signature";
 
 export interface WishLetterProps {
@@ -17,6 +19,10 @@ export interface WishLetterProps {
   /** Blank-line separated letter text. The section is hidden while it is empty. */
   body: string;
   senderName: string;
+  /** Closing words before the signature; `""` keeps the default "ভালোবাসাসহ —". */
+  signatureClosing?: string;
+  /** The page addresses the recipient as আপনি (only the page's own copy; the letter is never changed). */
+  formal?: boolean;
   /** `YYYY-MM-DD` or `""` — written as the letter's dateline. */
   date: string;
   theme: ThemeDefinition;
@@ -83,19 +89,50 @@ function Crease({ className }: { className: string }) {
  * The letter itself: a deckle-edged sheet of the theme's paper with fold
  * creases, a dateline, the salutation, the letter in the Bengali serif and a
  * signed, wax-sealed closing. It unfolds gently as it scrolls into view.
+ *
+ * With a voiceover, a slim player bar is pinned to the top of the sheet and
+ * — when the subtitles align — the phrase being spoken is marked as it is
+ * read, and tapping a phrase jumps the narration there.
  */
-export function WishLetter({ title, body, senderName, date, theme, className }: WishLetterProps) {
+export function WishLetter({
+  title,
+  body,
+  senderName,
+  signatureClosing = "",
+  formal = false,
+  date,
+  theme,
+  className,
+}: WishLetterProps) {
   const reducedMotion = usePrefersReducedMotion();
+  const voice = useVoice();
   const salutation = title.trim();
   const dateline = formatBnDate(date);
   const dark = theme.tone === "dark";
+  const sender = senderName.trim();
+  const closing = signatureClosing.trim();
+
+  const voiced = voice?.available ? voice : null;
+  const segments = voiced?.alignment?.segments ?? null;
+  const blocks = useMemo(() => (segments ? letterBlocks(title, body) : null), [segments, title, body]);
+  // A letter that already signs off with the sender's name needs no second signature.
+  const signedInText = useMemo(() => {
+    if (!sender) return false;
+    const paragraphs = splitParagraphs(body);
+    return paragraphs.length > 0 && paragraphs[paragraphs.length - 1].includes(sender);
+  }, [body, sender]);
 
   if (!body.trim()) return null;
+
+  const salutationClassName =
+    "relative mt-4 font-serif text-[1.45rem] leading-[1.6] font-semibold text-inv-primary sm:text-[1.6rem]";
+  const bodyClassName = "relative mt-5 space-y-5 sm:space-y-6";
+  const paragraphClassName = "font-serif text-[17px] leading-[2] text-inv-ink sm:text-[1.125rem]";
 
   return (
     <section aria-labelledby="wish-letter-title" className={cn("relative px-4 py-16 sm:px-8 sm:py-24", className)}>
       <h2 id="wish-letter-title" className="sr-only">
-        তোমাকে লেখা চিঠি
+        {formal ? "আপনাকে লেখা চিঠি" : "তোমাকে লেখা চিঠি"}
       </h2>
       <p
         aria-hidden="true"
@@ -131,6 +168,8 @@ export function WishLetter({ title, body, senderName, date, theme, className }: 
             <Crease className="top-1/3" />
             <Crease className="top-2/3" />
 
+            {voiced ? <VoicePlayerBar engine={voiced.engine} className="-mt-3 mb-6 sm:-mt-6 sm:mb-8" /> : null}
+
             <div className="relative flex items-start justify-between gap-4">
               <ThemeOrnament
                 ornament={theme.ornament}
@@ -143,17 +182,22 @@ export function WishLetter({ title, body, senderName, date, theme, className }: 
               ) : null}
             </div>
 
-            {salutation ? (
-              <p className="relative mt-4 font-serif text-[1.45rem] leading-[1.6] font-semibold text-inv-primary sm:text-[1.6rem]">
-                {salutation}
-              </p>
-            ) : null}
-
-            <Paragraphs
-              text={body}
-              className="relative mt-5 space-y-5 sm:space-y-6"
-              paragraphClassName="font-serif text-[17px] leading-[2] text-inv-ink sm:text-[1.125rem]"
-            />
+            {voiced && segments && blocks ? (
+              <VoicedLetter
+                engine={voiced.engine}
+                blocks={blocks}
+                segments={segments}
+                className="relative"
+                salutationClassName={salutationClassName}
+                bodyClassName={bodyClassName}
+                paragraphClassName={paragraphClassName}
+              />
+            ) : (
+              <>
+                {salutation ? <p className={salutationClassName}>{salutation}</p> : null}
+                <Paragraphs text={body} className={bodyClassName} paragraphClassName={paragraphClassName} />
+              </>
+            )}
 
             <div className="relative mt-12 flex items-end justify-between gap-4">
               <WaxSeal size={60} className="shrink-0 -rotate-[10deg]">
@@ -163,7 +207,9 @@ export function WishLetter({ title, body, senderName, date, theme, className }: 
                   <Heart aria-hidden="true" className="size-[0.62em]" strokeWidth={1.6} />
                 )}
               </WaxSeal>
-              <Signature name={senderName} align="end" />
+              {signedInText ? null : (
+                <Signature name={senderName} align="end" closing={closing || undefined} />
+              )}
             </div>
           </article>
         </motion.div>

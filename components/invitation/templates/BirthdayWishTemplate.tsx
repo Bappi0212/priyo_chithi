@@ -49,11 +49,13 @@ export default function BirthdayWishTemplate({
       <WishHero
         name={name}
         nameEn={nameEn}
+        fullName={wish.recipient_full_name}
         cover={content.cover}
         relationLine={wish.relation_line}
         message={content.message}
         birthdayDate={wish.birthday_date}
         senderName={wish.sender_name}
+        signatureClosing={wish.signature_closing}
         theme={theme}
         opened={opened}
       />
@@ -62,6 +64,8 @@ export default function BirthdayWishTemplate({
         title={wish.letter_title}
         body={wish.letter_body}
         senderName={wish.sender_name}
+        signatureClosing={wish.signature_closing}
+        formal={wish.formal_address}
         date={wish.birthday_date}
         theme={theme}
         className={letterGround}
@@ -84,6 +88,8 @@ export default function BirthdayWishTemplate({
       <CandleSection
         candleCount={wish.candle_count}
         surpriseNote={wish.surprise_note}
+        surpriseLead={wish.surprise_lead}
+        formal={wish.formal_address}
         senderName={wish.sender_name}
         theme={theme}
         className={candleGround}

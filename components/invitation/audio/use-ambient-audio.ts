@@ -22,6 +22,12 @@ export interface AmbientAudio {
   start: () => void;
   stop: () => void;
   toggle: () => void;
+  /**
+   * Lower the music to 10% while a voiceover speaks, or bring it back. Works
+   * whether or not music is playing (a later `start` fades in ducked) and
+   * never changes `playing`.
+   */
+  setDucked: (ducked: boolean) => void;
 }
 
 const subscribeNever = () => () => {};
@@ -69,5 +75,7 @@ export function useAmbientAudio({ enabled, url, preset }: UseAmbientAudioOptions
     engine.toggle({ url: safeUrl, preset });
   }, [available, engine, preset, safeUrl]);
 
-  return { playing, available, start, stop, toggle };
+  const setDucked = useCallback((ducked: boolean) => engine.setDucked(ducked), [engine]);
+
+  return { playing, available, start, stop, toggle, setDucked };
 }

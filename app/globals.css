@@ -301,3 +301,157 @@
     display: none;
   }
 }
+
+/* ------------------------------------------------------------------ *
+ * Letter voiceover (components/invitation/voice/*)
+ * ------------------------------------------------------------------ */
+
+@theme {
+  --animate-voice-pulse: pc-voice-pulse 2.4s var(--ease-luxe) infinite;
+
+  /* A soft ring breathing out of the play button when autoplay was refused. */
+  @keyframes pc-voice-pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--inv-primary) 42%, transparent);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 12px color-mix(in oklab, var(--inv-primary) 0%, transparent);
+    }
+  }
+}
+
+/* Strength of the read-along marker; registered so it can fade. */
+@property --voice-mark {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+/*
+ * A phrase of the narrated letter. The phrase being spoken ([data-active])
+ * gets a warm highlighter stroke that sweeps in from the left and fades out
+ * when the voice moves on; the stroke wraps across lines (clone) and its
+ * padding is cancelled by an equal negative margin so the text never moves.
+ * Contrast on the marked ground: rose_letter ink 10.6:1, starry_night 6.4:1.
+ */
+@utility voice-seg {
+  --voice-mark-color: var(--inv-accent-soft);
+  --voice-mark-on: 46%;
+  --voice-ink-on: color-mix(in oklab, var(--inv-ink) 86%, #000);
+  padding-inline: 0.12em;
+  margin-inline: -0.12em;
+  border-radius: 0.22em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background-image: linear-gradient(
+    transparent 12%,
+    color-mix(in oklab, var(--voice-mark-color) var(--voice-mark), transparent) 12% 92%,
+    transparent 92%
+  );
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 0% 100%;
+  cursor: pointer;
+  transition:
+    --voice-mark 700ms ease-out,
+    color 700ms ease-out,
+    background-size 0s linear 700ms;
+
+  &[data-active] {
+    --voice-mark: var(--voice-mark-on);
+    background-size: 100% 100%;
+    color: var(--voice-ink-on);
+    transition:
+      background-size 450ms ease-out,
+      --voice-mark 200ms ease-out,
+      color 300ms ease-out;
+  }
+
+  [data-tone="dark"] & {
+    --voice-mark-color: var(--inv-accent);
+    --voice-mark-on: 28%;
+    --voice-ink-on: #fff;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      text-decoration-line: underline;
+      text-decoration-style: dotted;
+      text-decoration-thickness: 1px;
+      text-decoration-color: color-mix(in oklab, var(--inv-accent) 75%, transparent);
+      text-underline-offset: 0.32em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    background-size: 100% 100%;
+    transition:
+      --voice-mark 300ms ease,
+      color 300ms ease;
+
+    &[data-active] {
+      transition:
+        --voice-mark 300ms ease,
+        color 300ms ease;
+    }
+  }
+}
+
+/* The player bar's timeline: a hairline track filled to --voice-progress, with a small round thumb. */
+@utility voice-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  --voice-track: color-mix(in oklab, var(--inv-primary) 18%, transparent);
+
+  &::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      to right,
+      var(--inv-primary) var(--voice-progress, 0%),
+      var(--voice-track) var(--voice-progress, 0%)
+    );
+  }
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5.5px;
+    border-radius: 9999px;
+    border: 2px solid var(--inv-surface);
+    background: var(--inv-primary);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.28);
+    transition: transform 200ms var(--ease-luxe);
+  }
+  &:active::-webkit-slider-thumb {
+    transform: scale(1.18);
+  }
+
+  &::-moz-range-track {
+    height: 3px;
+    border-radius: 9999px;
+    background: var(--voice-track);
+  }
+  &::-moz-range-progress {
+    height: 3px;
+    border-radius: 9999px;
+    background: var(--inv-primary);
+  }
+  &::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    border: 2px solid var(--inv-surface);
+    background: var(--inv-primary);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.28);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+}

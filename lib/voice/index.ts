@@ -19,8 +19,17 @@
  *                                 → index of the phrase being spoken at `time`,
  *                                    or -1 before the first phrase / once the
  *                                    narration is over.
+ *
+ * Diagnostics (admin studio, `scripts/voice-report.mjs`):
+ *
+ * - `inspectVoiceAlignment(blocks, cues)`
+ *                                 → `alignVoice` plus per-word timing and the
+ *                                    letter ↔ spoken word pairs.
+ * - `normalizeWord(word)`         → the comparison form of a word.
  */
 
 export type { SrtCue, VoiceAlignment, VoiceAlignmentStats, VoiceSegment } from "./types";
 export { parseSrt } from "./srt";
 export { alignVoice, buildVoiceAlignment, findActiveSegment, letterBlocks } from "./align";
+export { inspectVoiceAlignment, normalizeWord } from "./align";
+export type { VoiceAlignmentDetail, VoicePair, VoicePairKind, VoiceWordKind } from "./align";

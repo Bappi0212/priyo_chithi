@@ -86,6 +86,19 @@ and logs which variable is missing.
 Local mode cannot persist on serverless hosting (the filesystem is read-only),
 so a deployment without the Supabase variables is read-only.
 
+### Personal pages
+
+`/priya-pori` is a personal birthday letter with a synchronised voiceover. It
+is stored in the database like any client page: it is not a demo, it is hidden
+from the landing showcase and the sitemap, and it is `noindex`. Its sources are
+`scripts/priya-pori/content.json` (the sender's text, never edited by hand),
+`public/invitations/priya-pori/` (photos) and `public/audio/priya-pori/` (the
+MP3 and its SRT). `npm run page:priya-pori -- --apply` re-applies the page to
+the local database and to Supabase (use `--local` or `--supabase` for just one,
+or no flag to only regenerate the SQL). `supabase/priya-pori.sql` does the same
+from the Supabase SQL editor; run it after `schema.sql`. Re-applying restores
+the page's content but keeps its paused/expiry state and private note.
+
 ## Scripts
 
 | Command | What it does |
@@ -94,6 +107,7 @@ so a deployment without the Supabase variables is read-only.
 | `npm run build` | Production build (prerenders the landing page and the three showcase pages) |
 | `npm start` | Serve the production build |
 | `npm run lint` | ESLint |
+| `npm run page:priya-pori` | Rebuild `supabase/priya-pori.sql` from `scripts/priya-pori/content.json`; add `-- --apply` to upsert the page into the local database and Supabase |
 | `npm run db:seed-sql` | Regenerate `supabase/seed.sql` after editing `lib/seed/demo-content.ts` or the default settings (needs Node 22.18+ or 24+) |
 
 ## Project layout
