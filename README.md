@@ -52,8 +52,8 @@ Copy `.env.example` to `.env.local`.
 | `NEXT_PUBLIC_SITE_URL` | Public origin, e.g. `https://priyochithi.com`. Needed **at build time** so canonical URLs and share-card images are absolute. On Vercel the production domain is used when this is unset. |
 | `ADMIN_PASSWORD` | Admin password. Required in production. |
 | `SESSION_SECRET` | Optional key for signing the session cookie. Defaults to a key derived from the password. |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key. Server-only secret. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL, e.g. `https://<project-ref>.supabase.co`. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase secret key (`sb_secret_…`) or the legacy service-role key. Server-only secret. The publishable/anon key is not needed. |
 
 Setting both Supabase variables switches storage from the local JSON file to
 Supabase automatically.

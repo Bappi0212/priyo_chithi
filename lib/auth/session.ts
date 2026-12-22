@@ -30,13 +30,24 @@ const KEY_CONTEXT = "priyochithi:admin-session:v1:";
 const encoder = new TextEncoder();
 
 /**
+ * Unicode NFC, so a Bangla password matches however it was typed or pasted:
+ * letters such as "য়" can arrive as one code point or as a base letter plus
+ * nukta, and the two forms must compare equal.
+ */
+function normalizePassword(value: string): string {
+  return value.normalize("NFC");
+}
+
+/**
  * The password that currently opens the admin panel, or `null` when login is
  * disabled. The publicly known fallback is only ever honoured by `next dev`;
  * a deployment without `ADMIN_PASSWORD` fails closed.
  */
 function resolveAdminPassword(): string | null {
   const configured = process.env.ADMIN_PASSWORD;
-  if (configured !== undefined && configured.trim() !== "") return configured;
+  if (configured !== undefined && configured.trim() !== "") {
+    return normalizePassword(configured);
+  }
   if (process.env.NODE_ENV === "development") return AUTH.devFallbackPassword;
   return null;
 }
@@ -112,7 +123,10 @@ async function getSigningKey(password: string): Promise<CryptoKey> {
 export async function checkAdminPassword(candidate: string): Promise<boolean> {
   const expected = resolveAdminPassword();
   if (expected === null) return false;
-  const [a, b] = await Promise.all([sha256(candidate), sha256(expected)]);
+  const [a, b] = await Promise.all([
+    sha256(normalizePassword(candidate)),
+    sha256(expected),
+  ]);
   return constantTimeEqual(a, b);
 }
 

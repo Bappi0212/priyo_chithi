@@ -48,8 +48,9 @@ const SCHEMA_MESSAGE =
   "The Supabase tables or storage bucket are missing or out of date. Open the Supabase SQL editor, " +
   "run supabase/schema.sql, then try again (if you just ran it, give the schema cache a few seconds to refresh).";
 const KEY_MESSAGE =
-  "Supabase rejected the server credentials. Check that SUPABASE_SERVICE_ROLE_KEY is the project's " +
-  "service_role key (not the anon key) and belongs to the project in NEXT_PUBLIC_SUPABASE_URL.";
+  "Supabase rejected the server credentials. Check that SUPABASE_SERVICE_ROLE_KEY is a secret key " +
+  "(sb_secret_…) or the legacy service_role key — not the publishable/anon key — and that it belongs " +
+  "to the project in NEXT_PUBLIC_SUPABASE_URL.";
 const NETWORK_MESSAGE =
   "Could not reach Supabase. Check NEXT_PUBLIC_SUPABASE_URL, that the project is not paused, and the server's network connection.";
 
@@ -61,14 +62,32 @@ const NETWORK_MESSAGE =
 const noStoreFetch: typeof fetch = (input, init) =>
   fetch(input, { ...init, cache: "no-store" });
 
+/**
+ * The project's base URL. The dashboard also shows endpoint URLs such as
+ * `https://<ref>.supabase.co/rest/v1/`; supabase-js appends those paths
+ * itself, so a pasted endpoint suffix would otherwise become `/rest/v1/rest/v1`.
+ */
+function projectBaseUrl(raw: string): string {
+  return raw
+    .replace(/\/+$/, "")
+    .replace(/\/(?:rest|auth|storage|realtime|functions)\/v1$/i, "");
+}
+
 function createAdminClient(): SupabaseClient {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!url || !key) {
+  if (!rawUrl || !key) {
     throw new StorageUnavailableError(
       "Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.",
     );
   }
+  if (key.startsWith("sb_publishable_")) {
+    throw new StorageUnavailableError(
+      "SUPABASE_SERVICE_ROLE_KEY holds the publishable key. Use a secret key (sb_secret_…) or the " +
+        "legacy service_role key from Project Settings → API Keys.",
+    );
+  }
+  const url = projectBaseUrl(rawUrl);
   try {
     new URL(url);
   } catch {
