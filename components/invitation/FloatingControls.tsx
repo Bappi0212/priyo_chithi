@@ -73,7 +73,9 @@ function Equaliser({ animate }: { animate: boolean }) {
         <motion.span
           key={index}
           className="h-full w-[3px] origin-bottom rounded-full bg-current"
-          initial={false}
+          // Not `initial={false}`: that skips the mount animation, and the bars
+          // mount already animating (the icon swaps in), so they would freeze.
+          initial={{ scaleY: 0.55 }}
           animate={animate ? { scaleY: [...bar.peak] } : { scaleY: 0.55 }}
           transition={
             animate

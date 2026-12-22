@@ -66,8 +66,9 @@ export async function generateMetadata({ params }: { params: PageParams }): Prom
 
   return {
     // The root template appends " | প্রিয় চিঠি" for the browser tab only;
-    // og:title and twitter:title stay the plain invitation title.
-    title,
+    // og:title and twitter:title stay the plain invitation title. A share
+    // title the admin wrote by hand is used verbatim in the tab as well.
+    title: invitation.content.meta_title.trim() ? { absolute: title } : title,
     description,
     alternates: { canonical: `/${invitation.slug}` },
     // Client invitations hold private family details: keep them out of search
