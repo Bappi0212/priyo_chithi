@@ -52,6 +52,7 @@ const wedding: Invitation = {
     "শোকেস ডেমো — রয়্যাল প্রিমিয়াম ওয়েডিং প্যাকেজের নমুনা। নতুন ক্লায়েন্টকে এই লিংকটিই দেখাই। নাম, ফোন নম্বর ও ভেন্যু সবই কাল্পনিক; পেজটি বন্ধ করা বা মুছে ফেলা যাবে না।",
   content: {
     ...createEmptyContent(),
+    meta_title: "",
     cover: image(
       "/demo/wedding/cover.svg",
       1200,
@@ -216,6 +217,7 @@ const birthdayInvite: Invitation = {
     "শোকেস ডেমো — জন্মদিনের নিমন্ত্রণ প্যাকেজের নমুনা। বাচ্চাদের জন্মদিনের অর্ডার এলে এই লিংক পাঠাই। সব তথ্য কাল্পনিক; মুছে ফেলা যাবে না।",
   content: {
     ...createEmptyContent(),
+    meta_title: "",
     cover: image(
       "/demo/birthday/cover.svg",
       1000,
@@ -358,6 +360,7 @@ const birthdayWish: Invitation = {
     "শোকেস ডেমো — জন্মদিনের শুভেচ্ছা পেজের নমুনা। চিঠি, পোলারয়েড আর সারপ্রাইজ নোট কেমন দেখায়, ক্লায়েন্টকে বোঝাতে এটি পাঠাই। সব তথ্য কাল্পনিক; মুছে ফেলা যাবে না।",
   content: {
     ...createEmptyContent(),
+    meta_title: "",
     cover: image(
       "/demo/wish/cover.svg",
       1000,
@@ -403,8 +406,11 @@ const birthdayWish: Invitation = {
     wish: {
       recipient_name_bn: "তানিয়া",
       recipient_name_en: "Tania",
+      recipient_full_name: "",
       sender_name: "মিথিলা",
+      signature_closing: "",
       relation_line: "বন্ধু কম, বোন বেশি",
+      formal_address: false,
       birthday_date: "2026-12-14",
       letter_title: "প্রিয় তানিয়া,",
       letter_body: paragraphs(
@@ -420,7 +426,11 @@ const birthdayWish: Invitation = {
         "তবে আমার একটা ইচ্ছা আমি আগেভাগেই পূরণ করে ফেলেছি। বুড়ো হওয়া পর্যন্ত অপেক্ষা করার ধৈর্য আমার নেই, তাই সামনের মাসেই আমরা আবার কক্সবাজার যাচ্ছি! টিকিট কাটা শেষ; তোর কাজ শুধু ব্যাগ গোছানো আর ছুটি ম্যানেজ করা।",
         "শুভ জন্মদিন, দোস্ত!",
       ),
+      surprise_lead: "",
       candle_count: 5,
+      voice_enabled: false,
+      voice_url: "",
+      voice_srt: "",
     },
   },
   created_at: "2026-11-20T15:45:00.000Z",

@@ -34,7 +34,7 @@
 --   2. Triggers          updated_at maintenance
 --   3. View              invitation_wish_stats (admin dashboard aggregates)
 --   4. Privileges + RLS  server-only access
---   5. Storage           public "invitations" image bucket
+--   5. Storage           public "invitations" bucket (photos and voiceover audio)
 --   6. Reload the Data API schema cache
 -- =============================================================================
 
@@ -265,32 +265,44 @@ drop policy if exists "Public can read site settings" on public.site_settings;
 
 
 -- -----------------------------------------------------------------------------
--- 5. Storage: public image bucket
+-- 5. Storage: public bucket for photos and voiceover audio
 -- -----------------------------------------------------------------------------
 
--- Uploaded photos are stored as invitations/<yyyy>/<mm>/<random>.<ext>.
+-- Uploaded photos and voiceover recordings (birthday wish pages) are stored as
+-- invitations/<yyyy>/<mm>/<random>.<ext>.
 -- Nothing has to be set up in the Storage dashboard:
 --   * Uploads and deletes: the server does them with the secret key, which
 --     skips storage policies.
 --   * Showing images: the bucket is public, so anyone can open an image by its
 --     exact URL (/storage/v1/object/public/invitations/...). That is the
---     "public read"; it needs no policy.
+--     "public read"; it needs no policy. Voiceover audio is played straight
+--     from its public URL, so it relies on the same public read.
 --   * Deliberately NO policies on storage.objects. A public read (SELECT)
 --     policy would let anyone holding the publishable key LIST and download
---     every photo in the bucket, including photos of unpublished, paused or
---     expired invitations. Do not add one.
+--     every photo and recording in the bucket, including those of unpublished,
+--     paused or expired invitations. Do not add one.
 --
 -- Limits match UPLOAD in lib/constants.ts: bucket "invitations", 4 MiB per
--- file, WebP/JPEG/PNG only. A re-run resets these settings. If this insert is
--- ever rejected, create a public bucket named "invitations" in the dashboard
--- (Storage -> New bucket) with the same limits.
+-- file (4194304 = UPLOAD.maxBytes = UPLOAD.audio.maxBytes), and these types:
+--   images  WebP, JPEG, PNG
+--   audio   MP3 (audio/mpeg), M4A (audio/mp4, audio/x-m4a), WAV (audio/wav,
+--           audio/x-wav). The app stores audio/mpeg, audio/mp4 and audio/wav;
+--           the x- spellings are listed so a client-reported alias never
+--           blocks an upload.
+-- An older copy of this file allowed images only: re-run this file once so
+-- the bucket accepts voiceover recordings. A re-run resets these settings. If
+-- this insert is ever rejected, create a public bucket named "invitations" in
+-- the dashboard (Storage -> New bucket) with the same limits and types.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'invitations',
   'invitations',
   true,
   4194304,
-  array['image/webp', 'image/jpeg', 'image/png']
+  array[
+    'image/webp', 'image/jpeg', 'image/png',
+    'audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/wav', 'audio/x-wav'
+  ]
 )
 on conflict (id) do update
   set public             = excluded.public,

@@ -362,6 +362,7 @@ export function EnvelopeIntro({
   const scene = getScene(theme);
   const text = TEXT[scene];
   const name = copy.name;
+  const detail = copy.detail.trim();
   const motionOn = !reducedMotion;
   const v = <K extends keyof typeof MOTION>(key: K) => (motionOn ? MOTION[key] : undefined);
 
@@ -406,6 +407,18 @@ export function EnvelopeIntro({
             >
               {name}
             </h1>
+            {detail ? (
+              <p
+                className={cn(
+                  "mt-1 flex max-w-full items-center justify-center gap-3 font-serif text-[1.02rem] leading-[1.7] tracking-[0.04em] opacity-80 sm:text-[1.1rem]",
+                  text.name,
+                )}
+              >
+                <span aria-hidden="true" className="h-px w-6 shrink-0 bg-linear-to-r from-transparent to-current opacity-60" />
+                <span className="min-w-0 text-balance [overflow-wrap:anywhere]">{detail}</span>
+                <span aria-hidden="true" className="h-px w-6 shrink-0 bg-linear-to-l from-transparent to-current opacity-60" />
+              </p>
+            ) : null}
             <div className="mx-auto mt-3 flex w-full max-w-[15rem] justify-center opacity-90">
               <ThemeOrnament
                 ornament={theme.ornament}

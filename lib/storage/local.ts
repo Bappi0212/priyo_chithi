@@ -38,6 +38,7 @@ import {
   EMPTY_WISH_STATS,
   SlugTakenError,
   StorageUnavailableError,
+  hasUploadExtension,
   type Repository,
   type StoredImage,
   type UploadInput,
@@ -117,7 +118,7 @@ export function getLocalUploadDir(): string {
  * File-system helpers
  * ------------------------------------------------------------------ */
 
-/** One path segment of an uploaded image URL (`2026/12/<hex>.webp`). */
+/** One path segment of an uploaded file URL (`2026/12/<hex>.webp`). */
 const UPLOAD_SEGMENT = /^[A-Za-z0-9._-]+$/;
 
 function errorCode(error: unknown): string | undefined {
@@ -428,6 +429,18 @@ function slugKey(slug: string): string {
 }
 
 export function createLocalRepository(): Repository {
+  async function uploadFile(input: UploadInput): Promise<StoredImage> {
+    const relative = buildImagePath(input.extension, new Date());
+    const target = path.join(getLocalUploadDir(), ...relative.split("/"));
+    try {
+      await mkdir(path.dirname(target), { recursive: true });
+      await writeFile(target, input.bytes, { flag: "wx" });
+    } catch (error) {
+      throw toStorageError("saving the uploaded file", error);
+    }
+    return { url: `${UPLOAD.localUrlPrefix}/${relative}`, path: relative };
+  }
+
   return {
     mode: "local",
 
@@ -560,17 +573,8 @@ export function createLocalRepository(): Repository {
       });
     },
 
-    async uploadImage(input: UploadInput): Promise<StoredImage> {
-      const relative = buildImagePath(input.extension, new Date());
-      const target = path.join(getLocalUploadDir(), ...relative.split("/"));
-      try {
-        await mkdir(path.dirname(target), { recursive: true });
-        await writeFile(target, input.bytes, { flag: "wx" });
-      } catch (error) {
-        throw toStorageError("saving the uploaded image", error);
-      }
-      return { url: `${UPLOAD.localUrlPrefix}/${relative}`, path: relative };
-    },
+    uploadFile,
+    uploadImage: uploadFile,
 
     async deleteImages(urls) {
       const prefix = `${UPLOAD.localUrlPrefix}/`;
@@ -579,8 +583,12 @@ export function createLocalRepository(): Repository {
         urls.map(async (url) => {
           if (!url.startsWith(prefix)) return;
           const segments = url.slice(prefix.length).split("/");
-          // Only names `uploadImage` produces: no traversal, no stray characters.
-          if (segments.some((segment) => !UPLOAD_SEGMENT.test(segment) || /^\.+$/.test(segment))) {
+          // Only names `uploadFile` produces: no traversal, no stray characters,
+          // and an image or audio extension.
+          if (
+            segments.some((segment) => !UPLOAD_SEGMENT.test(segment) || /^\.+$/.test(segment)) ||
+            !hasUploadExtension(segments[segments.length - 1])
+          ) {
             return;
           }
           try {

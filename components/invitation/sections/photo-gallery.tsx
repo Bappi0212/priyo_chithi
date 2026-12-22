@@ -28,6 +28,17 @@ export interface PhotoGalleryProps {
   className?: string;
 }
 
+const POLAROID_MIN_RATIO = 3 / 4;
+const POLAROID_MAX_RATIO = 8 / 5;
+
+/** Width / height of a polaroid's photo window: the image's own ratio within [3:4, 8:5]; square when unknown. */
+function getPolaroidRatio(image: { width: number | null; height: number | null }): number {
+  if (image.width && image.height && image.width > 0 && image.height > 0) {
+    return Math.min(POLAROID_MAX_RATIO, Math.max(POLAROID_MIN_RATIO, image.width / image.height));
+  }
+  return 1;
+}
+
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-inv-accent";
 
 function ExpandHint() {
@@ -94,7 +105,7 @@ export function PhotoGallery({
   } else if (variant === "polaroid") {
     const dark = tone === "dark";
     body = (
-      <ul className="flex flex-col gap-8 sm:grid sm:grid-cols-2 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-3">
+      <ul className="flex flex-col gap-8 sm:grid sm:grid-cols-2 sm:items-start sm:gap-x-8 sm:gap-y-10 lg:grid-cols-3">
         {images.map((image, index) => {
           const tilt = getPolaroidTilt(index);
           const caption = image.caption.trim();
@@ -123,7 +134,8 @@ export function PhotoGallery({
                     type="button"
                     onClick={() => setOpenIndex(index)}
                     aria-label={label(image, index)}
-                    className={cn("relative block aspect-square w-full overflow-hidden bg-inv-base-2", FOCUS)}
+                    className={cn("relative block w-full overflow-hidden bg-inv-base-2", FOCUS)}
+                    style={{ aspectRatio: getPolaroidRatio(image) }}
                   >
                     <SmartImage
                       src={image.url}

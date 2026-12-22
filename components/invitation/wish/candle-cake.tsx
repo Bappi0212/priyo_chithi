@@ -213,6 +213,10 @@ export interface CandleCakeProps {
   count: number;
   /** `content.wish.surprise_note`; a warm default line is used when empty. */
   surpriseNote: string;
+  /** Status line once every candle is out; `""` keeps the default line. */
+  surpriseLead: string;
+  /** Formal address ("আপনি"): changes the note's heading and default text. */
+  formal: boolean;
   senderName: string;
   theme: ThemeDefinition;
   className?: string;
@@ -224,7 +228,15 @@ export interface CandleCakeProps {
  * page celebrates and the hidden surprise note opens. "আবার জ্বালান" relights
  * everything to play again. Works fully offline (studio preview included).
  */
-export function CandleCake({ count, surpriseNote, senderName, theme, className }: CandleCakeProps) {
+export function CandleCake({
+  count,
+  surpriseNote,
+  surpriseLead,
+  formal,
+  senderName,
+  theme,
+  className,
+}: CandleCakeProps) {
   const reducedMotion = usePrefersReducedMotion();
   const total = clampCandleCount(count);
   const full = (1 << total) - 1;
@@ -300,7 +312,7 @@ export function CandleCake({ count, surpriseNote, senderName, theme, className }
 
   let status: string;
   if (!touched) status = "মোমবাতিতে আলতো করে ছুঁয়ে দিন — একটা একটা করে নিভে যাবে।";
-  else if (allOut) status = "সব মোমবাতি নিভে গেছে! নিচে একটা ছোট্ট চমক খুলে গেছে।";
+  else if (allOut) status = surpriseLead.trim() || "সব মোমবাতি নিভে গেছে! নিচে একটা ছোট্ট চমক খুলে গেছে।";
   else if (outCount === 0) status = "মোমবাতিগুলো আবার জ্বলে উঠেছে। চোখ বন্ধ করুন, আরেকবার উইশ করুন!";
   else status = `${toBnDigits(outCount)}টি নিভেছে, জ্বলছে আর ${toBnDigits(litCount)}টি।`;
 
@@ -348,6 +360,7 @@ export function CandleCake({ count, surpriseNote, senderName, theme, className }
             <SurpriseNote
               key="surprise"
               note={surpriseNote}
+              formal={formal}
               senderName={senderName}
               theme={theme}
               reducedMotion={reducedMotion}

@@ -10,6 +10,10 @@ import { CandleCake, clampCandleCount } from "./candle-cake";
 export interface CandleSectionProps {
   candleCount: number;
   surpriseNote: string;
+  /** Status line once every candle is out; `""` keeps the default. */
+  surpriseLead: string;
+  /** Addresses the recipient formally ("আপনি") instead of warmly ("তুমি"). */
+  formal: boolean;
   senderName: string;
   theme: ThemeDefinition;
   /** Section ground class (the template alternates grounds). */
@@ -17,7 +21,15 @@ export interface CandleSectionProps {
 }
 
 /** "মোমবাতি নিভিয়ে উইশ করুন" — the candle-blowing surprise as a page section. */
-export function CandleSection({ candleCount, surpriseNote, senderName, theme, className }: CandleSectionProps) {
+export function CandleSection({
+  candleCount,
+  surpriseNote,
+  surpriseLead,
+  formal,
+  senderName,
+  theme,
+  className,
+}: CandleSectionProps) {
   const headingId = useId();
   const dark = theme.tone === "dark";
 
@@ -42,6 +54,8 @@ export function CandleSection({ candleCount, surpriseNote, senderName, theme, cl
       <CandleCake
         count={candleCount}
         surpriseNote={surpriseNote}
+        surpriseLead={surpriseLead}
+        formal={formal}
         senderName={senderName}
         theme={theme}
         className="mt-14 sm:mt-16"

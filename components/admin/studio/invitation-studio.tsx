@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  AudioLines,
   BookHeart,
   CalendarDays,
   Images,
@@ -14,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmDialog, useToast } from "@/components/ui";
 import { apiFetch, getErrorMessage } from "@/lib/client/api";
+import { toBnDigits } from "@/lib/bn";
 import { useMediaQuery } from "@/lib/hooks/use-media-query";
 import {
   getMetaDescription,
@@ -31,6 +33,7 @@ import type {
   ThemeId,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { parseSrt } from "@/lib/voice";
 import { invitationInputSchema, zodErrorToFields } from "@/lib/validation";
 import { BasicsFields } from "./basics-section";
 import { HighlightsFields, HonoreeFields } from "./birthday-sections";
@@ -59,6 +62,7 @@ import { ThemePicker, TypeSwitcher } from "./pickers";
 import { SharePreviewCard } from "./share-card";
 import { StudioSection } from "./studio-section";
 import { StudioTopBar, type StudioView } from "./studio-top-bar";
+import { VoiceFields } from "./voice-section";
 import { CoupleFields, StoryFields } from "./wedding-sections";
 import { LetterFields, RecipientFields } from "./wish-sections";
 
@@ -90,7 +94,8 @@ const STORY_META: Record<InvitationType, SectionMeta> = {
   birthday_wish: { icon: BookHeart, title: "The letter", titleBn: "চিঠি" },
 };
 
-const STATIC_META: Record<"basics" | "copy" | "events" | "gallery" | "guests", SectionMeta> = {
+const STATIC_META: Record<"basics" | "voice" | "copy" | "events" | "gallery" | "guests", SectionMeta> = {
+  voice: { icon: AudioLines, title: "Voiceover & SRT", titleBn: "ভয়েসওভার ও SRT সিঙ্ক" },
   basics: { icon: Link2, title: "Link & basics", titleBn: "লিংক ও মৌলিক তথ্য" },
   copy: { icon: MessageSquareText, title: "Cover & message", titleBn: "ছবি ও বার্তা" },
   events: { icon: CalendarDays, title: "Events", titleBn: "অনুষ্ঠানসূচি" },
@@ -396,6 +401,8 @@ export function InvitationStudio({ invitation, wishes, brand, ogImagePath }: Inv
           return <HighlightsFields birthday={content.birthday} onChange={contentSlice("birthday")} errors={errors} />;
         }
         return <LetterFields wish={content.wish} onChange={contentSlice("wish")} errors={errors} />;
+      case "voice":
+        return <VoiceFields wish={content.wish} onChange={contentSlice("wish")} errors={errors} />;
       case "copy":
         return <CopyFields type={type} content={content} onChange={setContent} errors={errors} />;
       case "events":
@@ -556,6 +563,12 @@ function sectionSummary(id: SectionId, draft: StudioDraft): string | undefined {
       if (type === "wedding") return `${content.wedding.story.length} chapters`;
       if (type === "birthday_invite") return `${content.birthday.highlights.length} highlights`;
       return content.wish.letter_body.trim() ? "Letter written" : "Letter not written yet";
+    case "voice": {
+      const { wish } = content;
+      if (!wish.voice_enabled) return "Voiceover off";
+      const cues = wish.voice_srt.trim() ? parseSrt(wish.voice_srt).length : 0;
+      return cues > 0 ? `Voiceover on · ${toBnDigits(cues)}টি লাইন` : "Voiceover on · no subtitles";
+    }
     case "guests":
       return [
         hasEvents(type) ? (content.rsvp_enabled ? "RSVP on" : "RSVP off") : null,

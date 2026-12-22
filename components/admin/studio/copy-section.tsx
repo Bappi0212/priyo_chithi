@@ -4,6 +4,7 @@ import { WandSparkles } from "lucide-react";
 import { useState } from "react";
 import { Button, Dialog, Field, ImageUploader, Input, Textarea, useToast } from "@/components/ui";
 import { LIMITS } from "@/lib/constants";
+import { getMetaTitle } from "@/lib/invitation";
 import type { InvitationContent, InvitationType } from "@/lib/types";
 import type { ContentUpdater } from "./model";
 import { applySampleFields, getSampleFields } from "./samples";
@@ -58,6 +59,7 @@ export function CopyFields({ type, content, onChange, errors }: CopyFieldsProps)
   const cover = COVER_COPY[type];
   const message = MESSAGE_COPY[type];
   const samples = getSampleFields(type, content);
+  const generatedTitle = getMetaTitle({ type, title: "", content: { ...content, meta_title: "" } });
   const filled = samples.filter((field) => field.read(content).trim() !== "");
 
   const apply = (replace: boolean) => {
@@ -125,6 +127,20 @@ export function CopyFields({ type, content, onChange, errors }: CopyFieldsProps)
           />
         </Field>
       ) : null}
+
+      <Field
+        label="Share title · শেয়ার শিরোনাম"
+        error={errors["content.meta_title"]}
+        hint="Optional: shown in the browser tab and in WhatsApp/Facebook link previews"
+      >
+        <Input
+          lang="bn"
+          value={content.meta_title}
+          maxLength={LIMITS.title}
+          placeholder={generatedTitle}
+          onChange={(event) => onChange((current) => ({ ...current, meta_title: event.target.value }))}
+        />
+      </Field>
 
       <Dialog
         open={confirming}

@@ -6,7 +6,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { cn, isUnoptimizedImageSrc, safeHttpUrl } from "@/lib/utils";
 
 /** Local folders `next.config.ts` allows through the image optimizer. */
-const OPTIMIZABLE_PATH = /^\/(?:uploads|demo|brand)\/[^?#]*$/;
+const OPTIMIZABLE_PATH = /^\/(?:uploads|demo|brand|invitations)\/[^?#]*$/;
 
 /** `host[:port]` of the configured Supabase project (the custom-host pattern in next.config.ts). */
 let supabaseHost: string | null | undefined;

@@ -157,19 +157,27 @@ export function createEmptyWish(): BirthdayWishContent {
   return {
     recipient_name_bn: "",
     recipient_name_en: "",
+    recipient_full_name: "",
     sender_name: "",
+    signature_closing: "",
     relation_line: "",
+    formal_address: false,
     birthday_date: "",
     letter_title: "",
     letter_body: "",
     surprise_note: "",
+    surprise_lead: "",
     candle_count: 5,
+    voice_enabled: false,
+    voice_url: "",
+    voice_srt: "",
   };
 }
 
 export function createEmptyContent(): InvitationContent {
   return {
     cover: null,
+    meta_title: "",
     message: "",
     hosts_line: "",
     gallery_title: "",
@@ -291,6 +299,7 @@ export function normalizeContent(value: unknown): InvitationContent {
 
   return {
     cover: normalizeImage(raw.cover),
+    meta_title: str(raw.meta_title),
     message: str(raw.message),
     hosts_line: str(raw.hosts_line),
     gallery_title: str(raw.gallery_title),
@@ -325,12 +334,16 @@ export function normalizeContent(value: unknown): InvitationContent {
     wish: {
       recipient_name_bn: str(wish.recipient_name_bn),
       recipient_name_en: str(wish.recipient_name_en),
+      recipient_full_name: str(wish.recipient_full_name),
       sender_name: str(wish.sender_name),
+      signature_closing: str(wish.signature_closing),
       relation_line: str(wish.relation_line),
+      formal_address: bool(wish.formal_address, false),
       birthday_date: str(wish.birthday_date),
       letter_title: str(wish.letter_title),
       letter_body: str(wish.letter_body),
       surprise_note: str(wish.surprise_note),
+      surprise_lead: str(wish.surprise_lead),
       candle_count:
         candles !== null
           ? Math.min(
@@ -338,6 +351,9 @@ export function normalizeContent(value: unknown): InvitationContent {
               Math.max(LIMITS.candlesMin, Math.trunc(candles)),
             )
           : 5,
+      voice_enabled: bool(wish.voice_enabled, false),
+      voice_url: str(wish.voice_url),
+      voice_srt: str(wish.voice_srt),
     },
   };
 }
@@ -526,6 +542,11 @@ export interface EnvelopeCopy {
   name: string;
   /** Line under the name. */
   hint: string;
+  /**
+   * Quiet line under the hint: the recipient's full / formal name on wish
+   * pages (`""` hides it); always `""` for the other types.
+   */
+  detail: string;
   /** Wax-seal button label. */
   action: string;
 }
@@ -537,6 +558,7 @@ export function getEnvelopeCopy(invitation: Nameable): EnvelopeCopy {
       eyebrow: "শুভ বিবাহ",
       name,
       hint: "আপনার জন্য একটি নিমন্ত্রণপত্র",
+      detail: "",
       action: "চিঠি খুলুন",
     };
   }
@@ -545,19 +567,26 @@ export function getEnvelopeCopy(invitation: Nameable): EnvelopeCopy {
       eyebrow: getAgeLabel(invitation.content.birthday),
       name,
       hint: "আপনার জন্য একটি আনন্দের নিমন্ত্রণ",
+      detail: "",
       action: "চিঠি খুলুন",
     };
   }
   return {
     eyebrow: "শুভ জন্মদিন",
     name,
-    hint: "শুধু তোমার জন্য লেখা একটি চিঠি",
+    hint: invitation.content.wish.formal_address
+      ? "শুধু আপনার জন্য লেখা একটি চিঠি"
+      : "শুধু তোমার জন্য লেখা একটি চিঠি",
+    detail: invitation.content.wish.recipient_full_name.trim(),
     action: "চিঠি খুলুন",
   };
 }
 
 /** `<title>` / og:title for a public invitation page. */
 export function getMetaTitle(invitation: Nameable): string {
+  const custom = invitation.content.meta_title.trim();
+  if (custom) return custom;
+
   const name = getDisplayName(invitation);
   if (invitation.type === "wedding") {
     return name ? `${name} — শুভ বিবাহের নিমন্ত্রণ` : "শুভ বিবাহের নিমন্ত্রণ";
@@ -568,9 +597,10 @@ export function getMetaTitle(invitation: Nameable): string {
       ? `${bnGenitive(name)} ${label} — সাদর নিমন্ত্রণ`
       : `${label} — সাদর নিমন্ত্রণ`;
   }
-  return name
-    ? `শুভ জন্মদিন, ${name} — তোমার জন্য একটি চিঠি`
-    : "শুভ জন্মদিন — তোমার জন্য একটি চিঠি";
+  const closing = invitation.content.wish.formal_address
+    ? "আপনার জন্য একটি চিঠি"
+    : "তোমার জন্য একটি চিঠি";
+  return name ? `শুভ জন্মদিন, ${name} — ${closing}` : `শুভ জন্মদিন — ${closing}`;
 }
 
 /** meta description / og:description for a public invitation page. */
@@ -582,7 +612,10 @@ export function getMetaDescription(invitation: Nameable): string {
     // Same voice as the title and the envelope: spoken to the birthday person.
     const sender = content.wish.sender_name.trim();
     const from = sender ? `${bnGenitive(sender)} লেখা, ` : "";
-    return `${from}ভালোবাসায় মোড়া একটি জন্মদিনের চিঠি — খামটি খুলে দেখো।`;
+    const invite = content.wish.formal_address
+      ? "খামটি খুলে দেখুন।"
+      : "খামটি খুলে দেখো।";
+    return `${from}ভালোবাসায় মোড়া একটি জন্মদিনের চিঠি — ${invite}`;
   }
 
   const main = getMainEvent(invitation);

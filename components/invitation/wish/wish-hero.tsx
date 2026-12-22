@@ -12,6 +12,8 @@ import { Signature } from "./signature";
 export interface WishHeroProps {
   /** Recipient's Bengali name (may be empty while the admin is still typing). */
   name: string;
+  /** Recipient's full formal name, shown as a quiet subtitle under the display name. `""` hides it. */
+  fullName: string;
   /** Optional Latin name. */
   nameEn: string;
   cover: ImageAsset | null;
@@ -20,6 +22,8 @@ export interface WishHeroProps {
   /** `YYYY-MM-DD` or `""`. */
   birthdayDate: string;
   senderName: string;
+  /** Closing word before the signature ("ইতি,"); `""` keeps the default. */
+  signatureClosing: string;
   theme: ThemeDefinition;
   opened: boolean;
 }
@@ -76,12 +80,14 @@ function PortraitDecor({ dark, rose }: { dark: boolean; rose: boolean }) {
  */
 export function WishHero({
   name,
+  fullName,
   nameEn,
   cover,
   relationLine,
   message,
   birthdayDate,
   senderName,
+  signatureClosing,
   theme,
   opened,
 }: WishHeroProps) {
@@ -91,6 +97,8 @@ export function WishHero({
   const rise = { opened, reducedMotion };
   const relation = relationLine.trim();
   const note = message.trim();
+  const formalName = fullName.trim();
+  const closing = signatureClosing.trim();
 
   return (
     <section
@@ -168,8 +176,18 @@ export function WishHero({
             ) : null}
           </h1>
 
+          {formalName ? (
+            <HeroRise {...rise} delay={0.46} className="mt-1 max-w-full">
+              <p className="flex max-w-full items-center justify-center gap-3 font-serif text-[1.08rem] leading-[1.7] tracking-[0.04em] text-inv-muted sm:text-[1.15rem] lg:justify-start">
+                <span aria-hidden="true" className="h-px w-6 shrink-0 bg-linear-to-r from-transparent to-current opacity-50 lg:hidden" />
+                <span className="min-w-0 text-balance [overflow-wrap:anywhere]">{formalName}</span>
+                <span aria-hidden="true" className="h-px w-6 shrink-0 bg-linear-to-l from-transparent to-current opacity-50" />
+              </p>
+            </HeroRise>
+          ) : null}
+
           {nameEn ? (
-            <HeroRise {...rise} delay={0.5}>
+            <HeroRise {...rise} delay={formalName ? 0.54 : 0.5} className={formalName ? "mt-0.5" : undefined}>
               <p lang="en" className="font-display text-[1.6rem] leading-[1.5] text-inv-muted italic sm:text-[1.85rem]">
                 {nameEn}
               </p>
@@ -203,7 +221,13 @@ export function WishHero({
 
           {senderName.trim() ? (
             <HeroRise {...rise} delay={0.95} className="mt-8">
-              <Signature name={senderName} size="lg" align="center" className="lg:items-start lg:text-start" />
+              <Signature
+                name={senderName}
+                size="lg"
+                align="center"
+                closing={closing || undefined}
+                className="lg:items-start lg:text-start"
+              />
             </HeroRise>
           ) : null}
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Field, Input, NumberStepper, Textarea } from "@/components/ui";
+import { Field, Input, NumberStepper, Switch, Textarea } from "@/components/ui";
 import { formatBnDateLong } from "@/lib/bn";
 import { LIMITS } from "@/lib/constants";
 import type { BirthdayWishContent } from "@/lib/types";
@@ -28,6 +28,21 @@ export function RecipientFields({ wish, onChange, errors }: WishFieldsProps) {
           maxLength={LIMITS.name}
           placeholder="তানিয়া"
           onChange={(event) => patch({ recipient_name_bn: event.target.value })}
+        />
+      </Field>
+      <Field
+        label="Full name · পুরো নাম"
+        optionalText="optional"
+        className="@md:col-span-2"
+        hint="Shown under the name in the hero and on the envelope, e.g. মালিহা সুলতানা আখি"
+        error={errors[`${PATH}.recipient_full_name`]}
+      >
+        <Input
+          lang="bn"
+          value={wish.recipient_full_name}
+          maxLength={LIMITS.name}
+          placeholder="মালিহা সুলতানা আখি"
+          onChange={(event) => patch({ recipient_full_name: event.target.value })}
         />
       </Field>
       <Field
@@ -84,6 +99,21 @@ export function RecipientFields({ wish, onChange, errors }: WishFieldsProps) {
           onChange={(event) => patch({ relation_line: event.target.value })}
         />
       </Field>
+      <div className="@md:col-span-2">
+        <div className="rounded-xl border border-gold-500/25 bg-ivory-50 px-4">
+          <Switch
+            checked={wish.formal_address}
+            onCheckedChange={(checked) => patch({ formal_address: checked })}
+            label="Address as আপনি"
+            description="Uses আপনি instead of তুমি in the page's own words; the letter text is never changed"
+          />
+        </div>
+        {errors[`${PATH}.formal_address`] ? (
+          <p role="alert" className="mt-2 text-[15px] leading-[1.65] font-medium text-red-700">
+            {errors[`${PATH}.formal_address`]}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -120,6 +150,20 @@ export function LetterFields({ wish, onChange, errors }: WishFieldsProps) {
         />
       </Field>
       <Field
+        label="Signature closing"
+        optionalText="optional"
+        hint="The line before the sender's name. Empty → the default closing."
+        error={errors[`${PATH}.signature_closing`]}
+      >
+        <Input
+          lang="bn"
+          value={wish.signature_closing}
+          maxLength={LIMITS.signatureClosing}
+          placeholder="ভালোবাসাসহ —"
+          onChange={(event) => patch({ signature_closing: event.target.value })}
+        />
+      </Field>
+      <Field
         label="Surprise note · সারপ্রাইজ"
         optionalText="optional"
         hint="Revealed after every candle is blown out."
@@ -134,6 +178,20 @@ export function LetterFields({ wish, onChange, errors }: WishFieldsProps) {
           value={wish.surprise_note}
           placeholder="তুমি আমার জীবনের সবচেয়ে সুন্দর উপহার।"
           onChange={(event) => patch({ surprise_note: event.target.value })}
+        />
+      </Field>
+      <Field
+        label="Candle reveal line"
+        optionalText="optional"
+        hint="Shown when the last candle goes out. Empty → the default line."
+        error={errors[`${PATH}.surprise_lead`]}
+      >
+        <Input
+          lang="bn"
+          value={wish.surprise_lead}
+          maxLength={LIMITS.shortText}
+          placeholder="সব মোমবাতি নিভে গেছে! নিচে একটা ছোট্ট চমক খুলে গেছে।"
+          onChange={(event) => patch({ surprise_lead: event.target.value })}
         />
       </Field>
       <Field label="Candles on the cake · মোমবাতি" error={errors[`${PATH}.candle_count`]}>

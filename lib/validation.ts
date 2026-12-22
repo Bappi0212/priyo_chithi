@@ -4,6 +4,7 @@ import { LIMITS } from "./constants";
 import { cleanDomain } from "./site";
 import { getSlugProblem, isValidSlug, SLUG_PROBLEM_MESSAGES } from "./slug";
 import { isThemeForType } from "./themes";
+import { parseSrt } from "./voice";
 import {
   ATTENDANCE_VALUES,
   HIGHLIGHT_ICONS,
@@ -307,28 +308,55 @@ const birthdaySchema = z.object(
   { error: "Birthday details are missing" },
 );
 
-const wishLetterSchema = z.object(
-  {
-    recipient_name_bn: line("Recipient's Bengali name", LIMITS.name),
-    recipient_name_en: line("Recipient's English name", LIMITS.name),
-    sender_name: line("Sender name", LIMITS.name),
-    relation_line: line("Tagline", LIMITS.shortText),
-    birthday_date: dateSchema("Birthday"),
-    letter_title: line("Salutation", LIMITS.title),
-    letter_body: text("Letter", LIMITS.letter),
-    surprise_note: text("Surprise note", LIMITS.surpriseNote),
-    candle_count: z
-      .number({ error: "Candle count must be a number" })
-      .int("Candle count must be a whole number")
-      .min(LIMITS.candlesMin, `Use at least ${LIMITS.candlesMin} candle`)
-      .max(LIMITS.candlesMax, `Use at most ${LIMITS.candlesMax} candles`),
-  },
-  { error: "Letter details are missing" },
-);
+const wishLetterSchema = z
+  .object(
+    {
+      recipient_name_bn: line("Recipient's Bengali name", LIMITS.name),
+      recipient_name_en: line("Recipient's English name", LIMITS.name),
+      recipient_full_name: line("Full name", LIMITS.name),
+      sender_name: line("Sender name", LIMITS.name),
+      signature_closing: line("Signature closing", LIMITS.signatureClosing),
+      relation_line: line("Tagline", LIMITS.shortText),
+      formal_address: flag("Formal address"),
+      birthday_date: dateSchema("Birthday"),
+      letter_title: line("Salutation", LIMITS.title),
+      letter_body: text("Letter", LIMITS.letter),
+      surprise_note: text("Surprise note", LIMITS.surpriseNote),
+      surprise_lead: line("Candle reveal line", LIMITS.shortText),
+      candle_count: z
+        .number({ error: "Candle count must be a number" })
+        .int("Candle count must be a whole number")
+        .min(LIMITS.candlesMin, `Use at least ${LIMITS.candlesMin} candle`)
+        .max(LIMITS.candlesMax, `Use at most ${LIMITS.candlesMax} candles`),
+      voice_enabled: flag("Voiceover"),
+      voice_url: optionalUrl("Voice recording link"),
+      voice_srt: text("Subtitles (SRT)", LIMITS.voiceSrt),
+    },
+    { error: "Letter details are missing" },
+  )
+  .superRefine((wish, ctx) => {
+    if (wish.voice_enabled && wish.voice_url === "") {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "Add the voice recording (upload an MP3, M4A or WAV, or paste its link), or switch the voiceover off",
+        path: ["voice_url"],
+      });
+    }
+    if (wish.voice_srt !== "" && parseSrt(wish.voice_srt).length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "These subtitles could not be read. Paste the contents of a .srt file (numbered cues with times like 00:00:01,000 --> 00:00:04,000)",
+        path: ["voice_srt"],
+      });
+    }
+  });
 
 export const invitationContentSchema = z.object(
   {
     cover: imageSchema.nullable(),
+    meta_title: line("Share title", LIMITS.title),
     message: text("Invitation message", LIMITS.message),
     hosts_line: line("Hosts line", LIMITS.shortText),
     gallery_title: line("Gallery heading", LIMITS.title),

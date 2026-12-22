@@ -29,6 +29,7 @@ import {
   EMPTY_WISH_STATS,
   SlugTakenError,
   StorageUnavailableError,
+  hasUploadExtension,
   type Repository,
   type StoredImage,
   type UploadInput,
@@ -55,7 +56,7 @@ const EXPOSED_SCHEMA_MESSAGE =
   "The Supabase Data API does not expose the public schema. In the Supabase dashboard open " +
   "Project Settings → Data API, make sure the Data API is enabled and \"public\" is listed under Exposed schemas.";
 const BUCKET_LIMIT_MESSAGE =
-  `Supabase Storage refused this image because of the '${UPLOAD.bucket}' bucket's size or file-type limits. ` +
+  `Supabase Storage refused this file because of the '${UPLOAD.bucket}' bucket's size or file-type limits. ` +
   "Re-run supabase/schema.sql to reset the bucket settings, then upload again.";
 const NETWORK_MESSAGE =
   "Could not reach Supabase. Check NEXT_PUBLIC_SUPABASE_URL, that the project is not paused, and the server's network connection.";
@@ -437,6 +438,47 @@ export function createSupabaseRepository(): Repository {
     return rowToSettings(row);
   }
 
+  async function uploadFile(input: UploadInput): Promise<StoredImage> {
+    const objectPath = buildImagePath(input.extension, new Date());
+    const bucket = client().storage.from(UPLOAD.bucket);
+    let failure: Error | null = null;
+    try {
+      const { error } = await bucket.upload(objectPath, input.bytes, {
+        contentType: input.contentType,
+        cacheControl: "31536000",
+        upsert: false,
+      });
+      if (error) {
+        // Storage reports some refusals as HTTP 400 with the real code in `statusCode`.
+        const codes = [Number(error.status), Number(error.statusCode)];
+        if (
+          codes.includes(413) ||
+          codes.includes(415) ||
+          /payload too large|exceeded the maximum allowed size|mime type .* not supported/i.test(error.message)
+        ) {
+          failure = new StorageUnavailableError(BUCKET_LIMIT_MESSAGE, { cause: error });
+        } else if (/row-level security/i.test(error.message)) {
+          // Only a non-secret key is subject to storage RLS.
+          failure = new StorageUnavailableError(KEY_MESSAGE, { cause: error });
+        } else {
+          failure = mapError(
+            {
+              message: error.message,
+              status: error.status,
+              code: error.statusCode,
+            },
+            error,
+          );
+        }
+      }
+    } catch (error) {
+      failure = mapThrown(error);
+    }
+    if (failure) throw failure;
+    const { data } = bucket.getPublicUrl(objectPath);
+    return { url: data.publicUrl, path: objectPath };
+  }
+
   return {
     mode: "supabase",
 
@@ -678,46 +720,8 @@ export function createSupabaseRepository(): Repository {
       return rowToSettings(row);
     },
 
-    async uploadImage(input: UploadInput): Promise<StoredImage> {
-      const objectPath = buildImagePath(input.extension, new Date());
-      const bucket = client().storage.from(UPLOAD.bucket);
-      let failure: Error | null = null;
-      try {
-        const { error } = await bucket.upload(objectPath, input.bytes, {
-          contentType: input.contentType,
-          cacheControl: "31536000",
-          upsert: false,
-        });
-        if (error) {
-          // Storage reports some refusals as HTTP 400 with the real code in `statusCode`.
-          const codes = [Number(error.status), Number(error.statusCode)];
-          if (
-            codes.includes(413) ||
-            codes.includes(415) ||
-            /payload too large|exceeded the maximum allowed size|mime type .* not supported/i.test(error.message)
-          ) {
-            failure = new StorageUnavailableError(BUCKET_LIMIT_MESSAGE, { cause: error });
-          } else if (/row-level security/i.test(error.message)) {
-            // Only a non-secret key is subject to storage RLS.
-            failure = new StorageUnavailableError(KEY_MESSAGE, { cause: error });
-          } else {
-            failure = mapError(
-              {
-                message: error.message,
-                status: error.status,
-                code: error.statusCode,
-              },
-              error,
-            );
-          }
-        }
-      } catch (error) {
-        failure = mapThrown(error);
-      }
-      if (failure) throw failure;
-      const { data } = bucket.getPublicUrl(objectPath);
-      return { url: data.publicUrl, path: objectPath };
-    },
+    uploadFile,
+    uploadImage: uploadFile,
 
     async deleteImages(urls) {
       const bucket = client().storage.from(UPLOAD.bucket);
@@ -726,13 +730,13 @@ export function createSupabaseRepository(): Repository {
       const paths = urls
         .filter((url) => url.startsWith(prefix))
         .map((url) => url.slice(prefix.length).split(/[?#]/)[0])
-        .filter(Boolean);
+        .filter((objectPath) => objectPath && hasUploadExtension(objectPath));
       if (paths.length === 0) return;
       try {
         const { error } = await bucket.remove(paths);
-        if (error) console.warn("[storage] could not remove images:", error.message);
+        if (error) console.warn("[storage] could not remove files:", error.message);
       } catch (error) {
-        console.warn("[storage] could not remove images:", error);
+        console.warn("[storage] could not remove files:", error);
       }
     },
   };

@@ -236,6 +236,7 @@ export type SectionId =
   | "basics"
   | "people"
   | "story"
+  | "voice"
   | "copy"
   | "events"
   | "gallery"
@@ -247,7 +248,7 @@ const SECTION_PATHS: Record<InvitationType, ReadonlyArray<[SectionId, readonly s
     ["basics", ["title", "slug", "is_active", "expires_at", "admin_note", "type", "theme", "_form"]],
     ["people", ["content.wedding.tradition", "content.wedding.groom", "content.wedding.bride"]],
     ["story", ["content.wedding.story_title", "content.wedding.story"]],
-    ["copy", ["content.cover", "content.message", "content.hosts_line"]],
+    ["copy", ["content.cover", "content.message", "content.hosts_line", "content.meta_title"]],
     ["events", ["content.events"]],
     ["gallery", ["content.gallery"]],
     ["guests", ["content.music", "content.rsvp", "content.wishes", "content.contact"]],
@@ -263,7 +264,7 @@ const SECTION_PATHS: Record<InvitationType, ReadonlyArray<[SectionId, readonly s
       ],
     ],
     ["story", ["content.birthday.highlights"]],
-    ["copy", ["content.cover", "content.message", "content.hosts_line"]],
+    ["copy", ["content.cover", "content.message", "content.hosts_line", "content.meta_title"]],
     ["events", ["content.events"]],
     ["gallery", ["content.gallery"]],
     ["guests", ["content.music", "content.rsvp", "content.wishes", "content.contact"]],
@@ -277,10 +278,20 @@ const SECTION_PATHS: Record<InvitationType, ReadonlyArray<[SectionId, readonly s
         "content.wish.sender",
         "content.wish.relation",
         "content.wish.birthday_date",
+        "content.wish.formal_address",
       ],
     ],
-    ["story", ["content.wish.letter", "content.wish.surprise", "content.wish.candle"]],
-    ["copy", ["content.cover", "content.message", "content.hosts_line"]],
+    [
+      "story",
+      [
+        "content.wish.letter",
+        "content.wish.surprise",
+        "content.wish.candle",
+        "content.wish.signature_closing",
+      ],
+    ],
+    ["voice", ["content.wish.voice"]],
+    ["copy", ["content.cover", "content.message", "content.hosts_line", "content.meta_title"]],
     ["gallery", ["content.gallery"]],
     ["guests", ["content.music", "content.wishes", "content.contact", "content.rsvp"]],
   ],

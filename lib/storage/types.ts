@@ -32,13 +32,41 @@ import type {
 
 export type StorageMode = "local" | "supabase";
 
-export interface UploadInput {
-  /** Final image bytes (already validated and normalised by the upload handler). */
-  bytes: Uint8Array;
-  contentType: "image/webp" | "image/jpeg" | "image/png";
-  extension: "webp" | "jpg" | "png";
+/** File types the adapters store: images, and voiceover audio kept byte for byte. */
+export type UploadContentType =
+  | "image/webp"
+  | "image/jpeg"
+  | "image/png"
+  | "audio/mpeg"
+  | "audio/mp4"
+  | "audio/wav";
+export type UploadExtension = "webp" | "jpg" | "png" | "mp3" | "m4a" | "wav";
+
+/** Every extension `uploadFile` can produce; `deleteImages` only removes names that end in one. */
+export const UPLOAD_EXTENSIONS: readonly UploadExtension[] = [
+  "webp",
+  "jpg",
+  "png",
+  "mp3",
+  "m4a",
+  "wav",
+];
+
+/** `true` when `name` ends in an extension this storage layer writes. */
+export function hasUploadExtension(name: string): boolean {
+  const dot = name.lastIndexOf(".");
+  if (dot < 1) return false;
+  return (UPLOAD_EXTENSIONS as readonly string[]).includes(name.slice(dot + 1));
 }
 
+export interface UploadInput {
+  /** Final bytes (already validated by the upload handler): a normalised image, or an audio file as sent. */
+  bytes: Uint8Array;
+  contentType: UploadContentType;
+  extension: UploadExtension;
+}
+
+/** Result of storing an upload (an image or an audio recording). */
 export interface StoredImage {
   /** URL to render: site-relative (`/uploads/…`) in local mode, absolute in Supabase mode. */
   url: string;
@@ -84,13 +112,16 @@ export interface Repository {
   getSettings(): Promise<SiteSettings>;
   updateSettings(patch: SiteSettingsPatch): Promise<SiteSettings>;
 
-  /* ---- Images ---- */
+  /* ---- Uploaded files (images and audio) ---- */
 
+  /** Stores an image or an audio recording under `<yyyy>/<mm>/<random>.<ext>`. */
+  uploadFile(input: UploadInput): Promise<StoredImage>;
+  /** Same as `uploadFile` (the original name, kept so existing callers keep working). */
   uploadImage(input: UploadInput): Promise<StoredImage>;
   /**
-   * Best-effort removal of images this adapter stored, given the URLs that
-   * `uploadImage` returned. URLs it did not store (demo art, other hosts) are
-   * ignored. Never throws — a file left behind only costs space.
+   * Best-effort removal of files (images and audio) this adapter stored, given
+   * the URLs that `uploadFile` returned. URLs it did not store (demo art,
+   * other hosts) are ignored. Never throws — a file left behind only costs space.
    */
   deleteImages(urls: readonly string[]): Promise<void>;
 }

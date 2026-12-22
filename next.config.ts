@@ -77,6 +77,8 @@ const nextConfig: NextConfig = {
       { pathname: "/uploads/**", search: "" },
       { pathname: "/demo/**", search: "" },
       { pathname: "/brand/**", search: "" },
+      // Pictures of the hand-made personal pages (public/invitations/<slug>/).
+      { pathname: "/invitations/**", search: "" },
     ],
     remotePatterns,
     // Uploaded files get unique, immutable names — keep optimized variants for 30 days.

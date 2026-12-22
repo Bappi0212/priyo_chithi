@@ -13,17 +13,23 @@ import { Signature } from "./signature";
 export const DEFAULT_SURPRISE_NOTE =
   "চোখ বন্ধ করে যা চাইলে, সবটুকু যেন সত্যি হয়।\n\nনতুন বছরটা ভরে উঠুক হাসি, আলো আর ভালোবাসায় — শুভ জন্মদিন!";
 
+/** Formal ("আপনি") counterpart of the default note. */
+export const DEFAULT_FORMAL_SURPRISE_NOTE =
+  "চোখ বন্ধ করে যা চাইলেন, সবটুকু যেন সত্যি হয়।\n\nনতুন বছরটা ভরে উঠুক হাসি, আলো আর ভালোবাসায় — শুভ জন্মদিন!";
+
 export interface SurpriseNoteProps {
   note: string;
+  /** Formal address: "আপনার জন্য…" heading and the formal default note. */
+  formal: boolean;
   senderName: string;
   theme: ThemeDefinition;
   reducedMotion: boolean;
 }
 
 /** The hidden note that opens once every candle is out: a sealed card that rises into view. */
-export function SurpriseNote({ note, senderName, theme, reducedMotion }: SurpriseNoteProps) {
+export function SurpriseNote({ note, formal, senderName, theme, reducedMotion }: SurpriseNoteProps) {
   const headingId = useId();
-  const text = note.trim() || DEFAULT_SURPRISE_NOTE;
+  const text = note.trim() || (formal ? DEFAULT_FORMAL_SURPRISE_NOTE : DEFAULT_SURPRISE_NOTE);
 
   return (
     <motion.article
@@ -48,7 +54,7 @@ export function SurpriseNote({ note, senderName, theme, reducedMotion }: Surpris
           a little surprise
         </p>
         <h3 id={headingId} className="relative mt-1 font-serif text-[1.45rem] leading-[1.55] font-semibold text-balance text-inv-ink">
-          তোমার জন্য ছোট্ট একটা চমক
+          {formal ? "আপনার জন্য ছোট্ট একটা চমক" : "তোমার জন্য ছোট্ট একটা চমক"}
         </h3>
         <div className="relative mx-auto mt-3 flex w-44 max-w-full justify-center">
           <ThemeOrnament ornament={theme.ornament} tone={theme.tone} placement="divider" />

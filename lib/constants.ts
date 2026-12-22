@@ -49,6 +49,8 @@ export const RESERVED_SLUGS: readonly string[] = [
   "demo",
   "brand",
   "assets",
+  "audio",
+  "invitations",
   "static",
   "public",
   "_next",
