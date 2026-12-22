@@ -80,7 +80,7 @@ export async function apiFetch<T>(
         code: "bad_response",
         message:
           response.status === 413
-            ? "ফাইলটি অনেক বড় — ছোট আকারের ছবি দিন।"
+            ? "ফাইলটি অনেক বড় — আরও ছোট আকারের ফাইল দিন।"
             : BAD_RESPONSE_MESSAGE,
       },
     };

@@ -4,6 +4,7 @@ import { FileText, Link2, RefreshCw, Trash2, TriangleAlert, Upload } from "lucid
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button, Field, Input, Spinner, Switch, Textarea } from "@/components/ui";
 import { ProgressBar } from "@/components/ui/image-uploader";
+import { formatVoiceClock } from "@/components/invitation/voice/format";
 import { toBnDigits } from "@/lib/bn";
 import { LIMITS, UPLOAD } from "@/lib/constants";
 import { readSrtFile, uploadAudio } from "@/lib/client/upload";
@@ -21,13 +22,8 @@ export interface VoiceFieldsProps {
 const PATH = "content.wish";
 const MAX_MB = Math.round(UPLOAD.audio.maxBytes / (1024 * 1024));
 
-/** `236` → `৩:৫৬`. */
-function formatClock(seconds: number): string {
-  const total = Math.max(0, Math.round(seconds));
-  const minutes = Math.floor(total / 60);
-  const rest = String(total % 60).padStart(2, "0");
-  return toBnDigits(`${minutes}:${rest}`);
-}
+/** `235.7` → `৩:৫৫` — the same clock the page's player bar shows. */
+const formatClock = formatVoiceClock;
 
 type SrtCheck =
   | { kind: "empty" }
@@ -231,7 +227,7 @@ export function VoiceFields({ wish, onChange, errors }: VoiceFieldsProps) {
           {url ? (
             <Button
               size="sm"
-              variant="danger"
+              variant="ghost"
               leftIcon={<Trash2 />}
               disabled={busy}
               onClick={() => {

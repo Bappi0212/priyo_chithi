@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "db:seed-sql": "node --disable-warning=ExperimentalWarning scripts/generate-supabase-seed.mjs",
-    "page:priya-pori": "node --disable-warning=ExperimentalWarning scripts/priya-pori/build.mjs"
+    "page:priya-pori": "node --disable-warning=ExperimentalWarning scripts/priya-pori/build.mjs",
+    "voice:report": "node --disable-warning=ExperimentalWarning scripts/voice-report.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
