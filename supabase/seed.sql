@@ -63,7 +63,7 @@ on conflict do nothing;
 insert into public.site_settings
   (id, whatsapp_number, facebook_url, domain, prices, updated_at)
 values
-  (1::integer, '8801700000000'::text, 'https://www.facebook.com/priyochithi'::text, 'priyochithi.com'::text, '{"birthday_wish":200,"birthday_invite":400,"wedding_standard":700,"wedding_royal":1500}'::jsonb, '2026-01-01T00:00:00.000Z'::timestamptz)
+  (1::integer, '8801302170212'::text, 'https://www.facebook.com/priyochithibd'::text, 'priyochithi.com'::text, '{"birthday_wish":200,"birthday_invite":400,"wedding_standard":700,"wedding_royal":1500}'::jsonb, '2026-01-01T00:00:00.000Z'::timestamptz)
 on conflict (id) do nothing;
 
 -- 4. Mark the demos as seeded (as the app does), so the app does not add demos

@@ -66,8 +66,11 @@ and logs which variable is missing.
    creates the tables, indexes, privileges and row-level security, and the
    public `invitations` storage bucket. Nothing else has to be set up in the
    dashboard: public images load by URL without any storage policy, and the
-   server uploads with the secret key. The file is safe to re-run. Keep the
-   Data API switched on (Project Settings → Data API), as it is by default.
+   server uploads with the secret key. The file is safe to re-run. If the
+   editor warns about destructive operations, confirm: only the file's own
+   constraints, triggers and old policies are dropped and re-created, never a
+   table or a row. Keep the Data API switched on (Project Settings → Data API),
+   as it is by default.
 2. **Demo pages (optional).** Run `supabase/seed.sql` the same way to add the
    three showcase pages, their sample wishes and the default settings right
    away. Without it the app adds the same content on its first request. It
@@ -75,9 +78,10 @@ and logs which variable is missing.
 3. **Set the environment.** In `.env.local`, or in Vercel's project settings,
    add `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
    `ADMIN_PASSWORD` and `NEXT_PUBLIC_SITE_URL` (your domain).
-4. **Deploy.** Sign in at `/admin/login`, then set your WhatsApp number and
-   prices in `/admin/settings`. If the tables are missing or the key is wrong,
-   the admin pages say so.
+4. **Deploy.** Sign in at `/admin/login` and check the WhatsApp number,
+   Facebook page and prices in `/admin/settings` (new databases start with the
+   defaults in `lib/constants.ts`). If the tables are missing or the key is
+   wrong, the admin pages say so.
 
 Local mode cannot persist on serverless hosting (the filesystem is read-only),
 so a deployment without the Supabase variables is read-only.
@@ -90,7 +94,7 @@ so a deployment without the Supabase variables is read-only.
 | `npm run build` | Production build (prerenders the landing page and the three showcase pages) |
 | `npm start` | Serve the production build |
 | `npm run lint` | ESLint |
-| `npm run db:seed-sql` | Regenerate `supabase/seed.sql` after editing `lib/seed/demo-content.ts` |
+| `npm run db:seed-sql` | Regenerate `supabase/seed.sql` after editing `lib/seed/demo-content.ts` or the default settings (needs Node 22.18+ or 24+) |
 
 ## Project layout
 

@@ -214,7 +214,7 @@ export function SettingsForm({ settings }: SettingsFormProps) {
                 autoComplete="off"
                 autoCapitalize="none"
                 spellCheck={false}
-                placeholder="https://www.facebook.com/priyochithi"
+                placeholder="https://www.facebook.com/priyochithibd"
                 value={form.facebook_url}
                 onChange={(event) => setField("facebook_url", event.target.value)}
               />

@@ -7,8 +7,11 @@
 -- app also adds them by itself on its first request).
 --
 -- Safe to re-run: it never drops a table, column or row. A re-run re-applies
--- the CHECK constraints, trigger, view, privileges, RLS and the storage bucket
--- settings below, so the database converges on this file.
+-- the CHECK constraints, column defaults, trigger, view, privileges, RLS and
+-- the storage bucket settings below, so the database converges on this file.
+-- The SQL Editor may warn that the query contains destructive operations:
+-- that is the "drop ... if exists" lines, which only replace this file's own
+-- constraints, triggers and old policies. Confirm and run it.
 --
 -- Requirements: Postgres 15+ (every new Supabase project) and the Data API
 -- switched ON (Project Settings -> Data API). The file sets every privilege it
@@ -88,8 +91,8 @@ create table if not exists public.guest_wishes (
 create table if not exists public.site_settings (
   id               integer primary key default 1,
   -- Digits only, with country code, e.g. 8801712345678.
-  whatsapp_number  text not null default '8801700000000',
-  facebook_url     text not null default 'https://www.facebook.com/priyochithi',
+  whatsapp_number  text not null default '8801302170212',
+  facebook_url     text not null default 'https://www.facebook.com/priyochithibd',
   domain           text not null default 'priyochithi.com',
   -- { birthday_wish, birthday_invite, wedding_standard, wedding_royal } in BDT.
   prices           jsonb not null default
@@ -103,6 +106,13 @@ create table if not exists public.site_settings (
 -- Columns added after the first release go here as
 -- "alter table ... add column if not exists ...", so a re-run adds them to an
 -- existing database. (None so far.)
+
+-- Column defaults that changed after the first release, re-applied so a re-run
+-- updates an existing database too. Defaults only fill columns an insert
+-- leaves out; they never change existing rows (edit those in /admin/settings).
+alter table public.site_settings
+  alter column whatsapp_number set default '8801302170212',
+  alter column facebook_url    set default 'https://www.facebook.com/priyochithibd';
 
 -- CHECK constraints. They are (re)declared here rather than inside
 -- CREATE TABLE so a re-run applies any change to them. Each ALTER is atomic

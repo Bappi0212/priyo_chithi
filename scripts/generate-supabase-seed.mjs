@@ -16,9 +16,18 @@
  * build) becomes an empty module.
  */
 import { existsSync, statSync, writeFileSync } from "node:fs";
-import { registerHooks } from "node:module";
+import * as nodeModule from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
+// Built-in TypeScript support and module hooks: Node 22.18+ or 24+. Fail with
+// a clear message instead of a loader stack trace on older versions.
+if (typeof nodeModule.registerHooks !== "function" || !process.features?.typescript) {
+  console.error(
+    `db:seed-sql failed: it needs Node 22.18+ or 24+ (built-in TypeScript support); this is Node ${process.versions.node}.`,
+  );
+  process.exit(1);
+}
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outFile = path.join(root, "supabase", "seed.sql");
@@ -32,7 +41,7 @@ function resolveTypeScript(base) {
   return candidates.find((file) => existsSync(file) && statSync(file).isFile());
 }
 
-registerHooks({
+nodeModule.registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === "server-only") {
       return { url: "data:text/javascript,", format: "module", shortCircuit: true };

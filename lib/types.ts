@@ -140,10 +140,27 @@ export interface BirthdayInviteContent {
 export interface BirthdayWishContent {
   recipient_name_bn: string;
   recipient_name_en: string;
+  /**
+   * Optional full / formal Bengali name shown as a quiet subtitle under the
+   * display name in the hero and on the envelope, e.g. "মালিহা সুলতানা আখি"
+   * when `recipient_name_bn` is a pet name. `""` hides it.
+   */
+  recipient_full_name: string;
   /** Signature: "ভালোবাসাসহ — {sender_name}". */
   sender_name: string;
+  /**
+   * Closing words before the sender's name in the hero and letter signatures.
+   * `""` → the default "ভালোবাসাসহ —".
+   */
+  signature_closing: string;
   /** Optional tagline under the name, e.g. "আমার সবচেয়ে প্রিয় মানুষ". */
   relation_line: string;
+  /**
+   * Address the recipient as আপনি instead of তুমি in the page's own copy
+   * (envelope hint, meta title/description, headings, default surprise note).
+   * The letter text itself is never changed. `false` keeps the তুমি voice.
+   */
+  formal_address: boolean;
   /** `YYYY-MM-DD` or `""`. */
   birthday_date: string;
   /** Salutation that opens the letter, e.g. "প্রিয় তানিয়া,". */
@@ -152,8 +169,26 @@ export interface BirthdayWishContent {
   letter_body: string;
   /** Hidden note revealed after every candle is blown out. */
   surprise_note: string;
+  /**
+   * Status line shown the moment the last candle goes out (replaces the
+   * default "সব মোমবাতি নিভে গেছে! নিচে একটা ছোট্ট চমক খুলে গেছে।"). `""` → default.
+   */
+  surprise_lead: string;
   /** Number of candles on the cake (1–7). */
   candle_count: number;
+  /**
+   * Voiceover narration of the letter. Absent in older stored JSON — the
+   * normaliser fills `false` / `""`, so existing wishes keep working untouched.
+   */
+  voice_enabled: boolean;
+  /** MP3 / M4A / WAV link: a site path (`/audio/…`, `/uploads/…`) or an http(s) URL. */
+  voice_url: string;
+  /**
+   * Raw SubRip (.srt) subtitles for the recording. Each cue's time range is
+   * aligned onto the matching phrases of `letter_title` + `letter_body` to
+   * highlight the line being spoken. `""` → the voice plays without highlighting.
+   */
+  voice_srt: string;
 }
 
 /**
@@ -171,6 +206,11 @@ export interface BirthdayWishContent {
  */
 export interface InvitationContent {
   cover: ImageAsset | null;
+  /**
+   * Optional custom `<title>` / og:title / link-preview title. `""` → the
+   * generated title (e.g. "শুভ জন্মদিন, তানিয়া — তোমার জন্য একটি চিঠি").
+   */
+  meta_title: string;
   message: string;
   /** "নিবেদনে — উভয় পরিবার" / "আমন্ত্রণে — আরিয়ানের বাবা ও মা". */
   hosts_line: string;

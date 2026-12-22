@@ -102,6 +102,10 @@ export const LIMITS = {
   guestCountMax: 20,
   /** Newest wishes embedded in / returned for a public page. */
   publicWishes: 120,
+  /** `wish.signature_closing`, e.g. "ভালোবাসাসহ —" / "ইতি,". */
+  signatureClosing: 40,
+  /** `wish.voice_srt` — raw SubRip text (a 4-minute narration is ~7k characters). */
+  voiceSrt: 40_000,
 } as const;
 
 /* ------------------------------------------------------------------ *
@@ -120,6 +124,28 @@ export const UPLOAD = {
   localUrlPrefix: "/uploads",
   /** Supabase Storage bucket. */
   bucket: "invitations",
+  /**
+   * Voiceover recordings (`wish.voice_url`). Stored as uploaded — no
+   * re-encoding — so the cap is the same request-body ceiling as images
+   * (a 4-minute 128 kbps mono MP3 is ~3.8 MB). Longer recordings can be
+   * hosted elsewhere and pasted as a link.
+   */
+  audio: {
+    maxBytes: 4 * 1024 * 1024,
+    /** Canonical content type stored for each accepted format (sniffed from the bytes, never trusted from the client). */
+    types: {
+      mp3: "audio/mpeg",
+      m4a: "audio/mp4",
+      wav: "audio/wav",
+    },
+    /** `accept` attribute for the studio's file picker. */
+    accept: ".mp3,.m4a,.wav,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/x-wav",
+  },
+  /** Subtitles are read in the browser straight into `wish.voice_srt`; never uploaded. */
+  srt: {
+    maxBytes: 200 * 1024,
+    accept: ".srt,.vtt,text/plain,application/x-subrip",
+  },
 } as const;
 
 /* ------------------------------------------------------------------ *
@@ -238,8 +264,8 @@ export const DEFAULT_PRICES: Record<PackageId, number> = {
 
 /** Used until the admin saves real values in /admin/settings. */
 export const DEFAULT_SETTINGS: SiteSettings = {
-  whatsapp_number: "8801700000000",
-  facebook_url: "https://www.facebook.com/priyochithi",
+  whatsapp_number: "8801302170212",
+  facebook_url: "https://www.facebook.com/priyochithibd",
   domain: BRAND.domain,
   prices: DEFAULT_PRICES,
   updated_at: "2026-01-01T00:00:00.000Z",

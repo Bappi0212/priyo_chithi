@@ -133,6 +133,60 @@ export async function getPublicInvitationView(
 }
 
 /* ------------------------------------------------------------------ *
+ * Wish wall polling
+ * ------------------------------------------------------------------ */
+
+export interface PublicWishFeed {
+  /** Lets the caller re-check availability against the current time. */
+  invitation: Pick<PublicInvitation, "is_active" | "expires_at">;
+  wishes: GuestWish[];
+}
+
+/** Bounds how stale a poll can be on a server instance that missed a revalidation. */
+const WISH_FEED_LIFE = { revalidate: 15, expire: 60 } as const;
+
+/**
+ * The wish wall's polling feed (GET /api/wishes), or `null` when the page is
+ * unknown, not live, or has wishes switched off.
+ *
+ * Kept apart from `getPublicInvitationView` (cached for hours) on purpose:
+ * `revalidateTag` after a new wish only reaches the server instance that
+ * handled it unless the host coordinates cache tags, so this short lifetime
+ * caps how far behind another instance can fall (about a minute), while all
+ * polling tabs on one instance still share one storage read per 15 seconds.
+ */
+export async function getPublicWishFeed(slug: string): Promise<PublicWishFeed | null> {
+  "use cache";
+  cacheTag(CACHE_TAGS.invitation(slug), CACHE_TAGS.wishes(slug));
+
+  if (!isValidSlug(slug)) {
+    cacheLife("hours");
+    return null;
+  }
+
+  try {
+    const repository = getRepository();
+    const stored = await repository.getInvitationBySlug(slug);
+    const open =
+      stored !== null &&
+      stored.content.wishes_enabled &&
+      getAvailability(stored, Date.now()) === "live";
+    const wishes = open
+      ? await repository.listWishes(stored.id, { limit: LIMITS.publicWishes })
+      : [];
+    cacheLife(WISH_FEED_LIFE);
+    return open
+      ? { invitation: { is_active: stored.is_active, expires_at: stored.expires_at }, wishes }
+      : null;
+  } catch (error) {
+    if (!isStorageUnavailableError(error)) throw error;
+    console.warn(`[data/public] wishes for "${slug}" unavailable:`, error.message);
+    cacheLife("seconds");
+    return null;
+  }
+}
+
+/* ------------------------------------------------------------------ *
  * Landing page showcase
  * ------------------------------------------------------------------ */
 
