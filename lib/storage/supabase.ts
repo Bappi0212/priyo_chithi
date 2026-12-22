@@ -51,6 +51,12 @@ const KEY_MESSAGE =
   "Supabase rejected the server credentials. Check that SUPABASE_SERVICE_ROLE_KEY is a secret key " +
   "(sb_secret_…) or the legacy service_role key — not the publishable/anon key — and that it belongs " +
   "to the project in NEXT_PUBLIC_SUPABASE_URL.";
+const EXPOSED_SCHEMA_MESSAGE =
+  "The Supabase Data API does not expose the public schema. In the Supabase dashboard open " +
+  "Project Settings → Data API, make sure the Data API is enabled and \"public\" is listed under Exposed schemas.";
+const BUCKET_LIMIT_MESSAGE =
+  `Supabase Storage refused this image because of the '${UPLOAD.bucket}' bucket's size or file-type limits. ` +
+  "Re-run supabase/schema.sql to reset the bucket settings, then upload again.";
 const NETWORK_MESSAGE =
   "Could not reach Supabase. Check NEXT_PUBLIC_SUPABASE_URL, that the project is not paused, and the server's network connection.";
 
@@ -73,6 +79,20 @@ function projectBaseUrl(raw: string): string {
     .replace(/\/(?:rest|auth|storage|realtime|functions)\/v1$/i, "");
 }
 
+/** The `role` claim of a legacy JWT API key (`eyJ…`), or `null` for anything else. */
+function legacyJwtRole(key: string): string | null {
+  if (!key.startsWith("eyJ")) return null;
+  try {
+    const payload: unknown = JSON.parse(
+      Buffer.from(key.split(".")[1] ?? "", "base64url").toString("utf8"),
+    );
+    const role = (payload as { role?: unknown } | null)?.role;
+    return typeof role === "string" ? role : null;
+  } catch {
+    return null;
+  }
+}
+
 function createAdminClient(): SupabaseClient {
   const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
@@ -81,9 +101,9 @@ function createAdminClient(): SupabaseClient {
       "Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.",
     );
   }
-  if (key.startsWith("sb_publishable_")) {
+  if (key.startsWith("sb_publishable_") || legacyJwtRole(key) === "anon") {
     throw new StorageUnavailableError(
-      "SUPABASE_SERVICE_ROLE_KEY holds the publishable key. Use a secret key (sb_secret_…) or the " +
+      "SUPABASE_SERVICE_ROLE_KEY holds the publishable/anon key. Use a secret key (sb_secret_…) or the " +
         "legacy service_role key from Project Settings → API Keys.",
     );
   }
@@ -135,6 +155,9 @@ function mapError(error: ErrorLike, cause: unknown): Error {
 
   if (SCHEMA_CODES.has(code) || /bucket not found/i.test(message)) {
     return new StorageUnavailableError(SCHEMA_MESSAGE, { cause });
+  }
+  if (code === "PGRST106") {
+    return new StorageUnavailableError(EXPOSED_SCHEMA_MESSAGE, { cause });
   }
   if (
     status === 401 ||
@@ -666,14 +689,27 @@ export function createSupabaseRepository(): Repository {
           upsert: false,
         });
         if (error) {
-          failure = mapError(
-            {
-              message: error.message,
-              status: error.status,
-              code: error.statusCode,
-            },
-            error,
-          );
+          // Storage reports some refusals as HTTP 400 with the real code in `statusCode`.
+          const codes = [Number(error.status), Number(error.statusCode)];
+          if (
+            codes.includes(413) ||
+            codes.includes(415) ||
+            /payload too large|exceeded the maximum allowed size|mime type .* not supported/i.test(error.message)
+          ) {
+            failure = new StorageUnavailableError(BUCKET_LIMIT_MESSAGE, { cause: error });
+          } else if (/row-level security/i.test(error.message)) {
+            // Only a non-secret key is subject to storage RLS.
+            failure = new StorageUnavailableError(KEY_MESSAGE, { cause: error });
+          } else {
+            failure = mapError(
+              {
+                message: error.message,
+                status: error.status,
+                code: error.statusCode,
+              },
+              error,
+            );
+          }
         }
       } catch (error) {
         failure = mapThrown(error);

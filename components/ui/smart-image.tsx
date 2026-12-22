@@ -8,13 +8,13 @@ import { cn, isUnoptimizedImageSrc, safeHttpUrl } from "@/lib/utils";
 /** Local folders `next.config.ts` allows through the image optimizer. */
 const OPTIMIZABLE_PATH = /^\/(?:uploads|demo|brand)\/[^?#]*$/;
 
+/** `host[:port]` of the configured Supabase project (the custom-host pattern in next.config.ts). */
 let supabaseHost: string | null | undefined;
 function getSupabaseHost(): string | null {
   if (supabaseHost === undefined) {
     try {
-      supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
-        ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
-        : null;
+      const configured = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+      supabaseHost = configured ? new URL(configured).host : null;
     } catch {
       supabaseHost = null;
     }
@@ -36,7 +36,7 @@ function canOptimize(src: string): boolean {
       url.protocol === "https:" &&
       !url.search &&
       url.pathname.startsWith("/storage/v1/object/public/") &&
-      (url.hostname.endsWith(".supabase.co") || url.hostname === getSupabaseHost())
+      ((url.hostname.endsWith(".supabase.co") && !url.port) || url.host === getSupabaseHost())
     );
   } catch {
     return false;

@@ -39,14 +39,21 @@ export function getOgImagePath(invitation: Pick<PublicInvitation, "slug" | "upda
   return `/og/${encodeURIComponent(invitation.slug)}/${epoch}-r${RENDERER_VERSION}.jpg`;
 }
 
-/** Render the share card of a live invitation. */
+/**
+ * Render the share card of a live invitation. `provisional` is `true` when the
+ * cover photo could not be fetched this time (network / timeout / 5xx) and the
+ * card was drawn without it: cache such a card only briefly.
+ */
 export async function renderInvitationCard(view: {
   invitation: PublicInvitation;
   brand: Pick<PublicBrand, "domain">;
-}): Promise<Uint8Array> {
+}): Promise<{ bytes: Uint8Array; provisional: boolean }> {
   const { invitation, brand } = view;
   const placement = getCoverPlacement(invitation.type);
-  const cover = invitation.content.cover ? await loadCoverRaster(invitation.content.cover.url, placement) : null;
+  const loaded = invitation.content.cover
+    ? await loadCoverRaster(invitation.content.cover.url, placement)
+    : { raster: null, transient: false };
+  const cover = loaded.raster;
 
   const layers = await composeInvitationCard(invitation, brand.domain, cover ? placement : null);
   const composites: OverlayOptions[] = [];
@@ -56,7 +63,7 @@ export async function renderInvitationCard(view: {
   }
 
   const bytes = await sharp(Buffer.from(layers.base)).composite(composites).jpeg(JPEG_OPTIONS).toBuffer();
-  return new Uint8Array(bytes);
+  return { bytes: new Uint8Array(bytes), provisional: loaded.transient };
 }
 
 /** Render the brand's default share card (seal, name, tagline). */

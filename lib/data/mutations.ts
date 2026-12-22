@@ -62,17 +62,26 @@ function collectStrings(value: unknown, out: Set<string>): Set<string> {
 /**
  * Remove uploaded images that `before` used and no invitation uses any more
  * (a later duplicate may share them). The adapter ignores strings that are
- * not its own uploads. Runs after the write, so a failure costs only space.
+ * not its own uploads. Call it after the write has committed and the caches
+ * have been expired: it never throws, because a failure here only leaves a
+ * file behind and must not turn a successful save or delete into an error.
  */
 async function removeUnusedImages(before: Invitation, after: Invitation | null): Promise<void> {
-  const repository = getRepository();
-  const candidates = collectStrings(before.content, new Set());
-  if (after) for (const kept of collectStrings(after.content, new Set())) candidates.delete(kept);
-  if (candidates.size === 0) return;
-  const others = await repository.listInvitations();
-  const inUse = new Set<string>();
-  for (const invitation of others) collectStrings(invitation.content, inUse);
-  await repository.deleteImages([...candidates].filter((value) => !inUse.has(value)));
+  try {
+    const repository = getRepository();
+    const candidates = collectStrings(before.content, new Set());
+    if (after) for (const kept of collectStrings(after.content, new Set())) candidates.delete(kept);
+    if (candidates.size === 0) return;
+    const others = await repository.listInvitations();
+    const inUse = new Set<string>();
+    for (const invitation of others) collectStrings(invitation.content, inUse);
+    await repository.deleteImages([...candidates].filter((value) => !inUse.has(value)));
+  } catch (error) {
+    console.warn(
+      "[mutations] unused image cleanup skipped:",
+      error instanceof Error ? error.message : error,
+    );
+  }
 }
 
 export async function createInvitation(input: InvitationInput): Promise<Invitation> {
@@ -121,11 +130,11 @@ export async function updateInvitation(
 
   const updated = await repository.updateInvitation(id, effective);
   if (!updated) return null;
-  if (patch.content !== undefined) await removeUnusedImages(existing, updated);
 
   expireInvitationPage(existing.slug);
   if (updated.slug !== existing.slug) expireInvitationPage(updated.slug);
   if (existing.is_demo || updated.is_demo) expireNow(CACHE_TAGS.invitations);
+  if (patch.content !== undefined) await removeUnusedImages(existing, updated);
   return updated;
 }
 
@@ -133,9 +142,9 @@ export async function updateInvitation(
 export async function deleteInvitation(id: string): Promise<boolean> {
   const deleted = await getRepository().deleteInvitation(id);
   if (!deleted) return false;
-  await removeUnusedImages(deleted, null);
   expireInvitationPage(deleted.slug);
   if (deleted.is_demo) expireNow(CACHE_TAGS.invitations);
+  await removeUnusedImages(deleted, null);
   return true;
 }
 

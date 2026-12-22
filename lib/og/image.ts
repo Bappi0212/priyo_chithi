@@ -13,13 +13,18 @@ import sharp from "sharp";
  * - `https://` URLs on the configured Supabase host's public storage path,
  *   fetched with a timeout and a byte cap.
  * Everything else yields `null` and the card falls back to its typographic
- * layout. Nothing here throws for a bad source.
+ * layout. Nothing here throws for a bad source. A remote fetch that fails in
+ * a way that may pass (network error, timeout, HTTP 429/5xx) is reported as
+ * `transient`, so the caller can avoid caching the photo-less card for long.
  */
 
 const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 4000;
 const MAX_INPUT_PIXELS = 50_000_000;
 const RASTER_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif"]);
+
+/** A remote source that could not be fetched this time but may work on a retry. */
+const TRANSIENT = Symbol("transient");
 
 function publicDir(): string {
   return path.join(process.cwd(), "public");
@@ -65,7 +70,7 @@ function supabaseHost(): string | null {
   }
 }
 
-async function fetchStorageObject(url: string): Promise<Buffer | null> {
+async function fetchStorageObject(url: string): Promise<Buffer | null | typeof TRANSIENT> {
   const host = supabaseHost();
   if (!host) return null;
   let parsed: URL;
@@ -90,6 +95,7 @@ async function fetchStorageObject(url: string): Promise<Buffer | null> {
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       headers: { Accept: "image/webp,image/jpeg,image/png,image/*;q=0.8" },
     });
+    if (response.status === 429 || response.status >= 500) return TRANSIENT;
     if (!response.ok || !response.body) return null;
     const type = response.headers.get("content-type") ?? "";
     if (!type.startsWith("image/") || type.includes("svg")) return null;
@@ -111,16 +117,20 @@ async function fetchStorageObject(url: string): Promise<Buffer | null> {
     }
     return Buffer.concat(chunks);
   } catch {
-    return null;
+    // Timeout, DNS / connection failure or a broken stream.
+    return TRANSIENT;
   }
 }
 
 /** Raw bytes of an allowed cover source, or `null`. */
-async function loadSource(url: string): Promise<{ bytes: Buffer; svg: boolean } | null> {
+async function loadSource(
+  url: string,
+): Promise<{ bytes: Buffer; svg: boolean } | null | typeof TRANSIENT> {
   const trimmed = url.trim();
   if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return readPublicFile(trimmed);
   if (/^https:\/\//i.test(trimmed)) {
     const bytes = await fetchStorageObject(trimmed);
+    if (bytes === TRANSIENT) return TRANSIENT;
     return bytes ? { bytes, svg: false } : null;
   }
   return null;
@@ -135,12 +145,17 @@ export interface CoverFrame {
 
 /**
  * Load `url`, crop it to `frame` (cover fit, attention-weighted) and clear
- * everything outside `frame.maskPath`. Returns a PNG with alpha, or `null`
- * when the source is not allowed, missing or not a decodable image.
+ * everything outside `frame.maskPath`. `raster` is a PNG with alpha, or `null`
+ * when the source is not allowed, missing or not a decodable image;
+ * `transient` is `true` when it may load on a later attempt.
  */
-export async function loadCoverRaster(url: string, frame: CoverFrame): Promise<Buffer | null> {
+export async function loadCoverRaster(
+  url: string,
+  frame: CoverFrame,
+): Promise<{ raster: Buffer | null; transient: boolean }> {
   const source = await loadSource(url);
-  if (!source) return null;
+  if (source === TRANSIENT) return { raster: null, transient: true };
+  if (!source) return { raster: null, transient: false };
 
   try {
     const input = sharp(source.bytes, {
@@ -152,7 +167,7 @@ export async function loadCoverRaster(url: string, frame: CoverFrame): Promise<B
     const mask = Buffer.from(
       `<svg xmlns="http://www.w3.org/2000/svg" width="${frame.width}" height="${frame.height}"><path d="${frame.maskPath}" fill="#fff"/></svg>`,
     );
-    return await input
+    const raster = await input
       .rotate()
       .resize(frame.width, frame.height, {
         fit: "cover",
@@ -162,7 +177,8 @@ export async function loadCoverRaster(url: string, frame: CoverFrame): Promise<B
       .composite([{ input: mask, blend: "dest-in" }])
       .png()
       .toBuffer();
+    return { raster, transient: false };
   } catch {
-    return null;
+    return { raster: null, transient: false };
   }
 }

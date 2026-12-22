@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:seed-sql": "node --disable-warning=ExperimentalWarning scripts/generate-supabase-seed.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

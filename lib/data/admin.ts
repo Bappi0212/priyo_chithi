@@ -13,7 +13,8 @@ import type {
 /**
  * Admin readers. Never cached: callers render inside `<Suspense>` after
  * `requireAdminPage()` and always see the latest data. Storage errors
- * propagate so the admin sees the real problem.
+ * propagate; the admin loaders in components/admin catch them and show the
+ * message (components/admin/storage-notice.tsx).
  */
 
 export interface DashboardData {

@@ -3,18 +3,24 @@ import { connection } from "next/server";
 import { requireAdminPage } from "@/lib/auth/server";
 import { getSettingsForAdmin, getWishesForAdmin } from "@/lib/data/admin";
 import { getDisplayName } from "@/lib/invitation";
+import type { SiteSettings } from "@/lib/types";
+import { storageErrorNotice } from "./storage-notice";
 import { WishesManager } from "./wishes-manager";
 
 /** Request-time loader for /admin/wishes/[id]. Render inside `<Suspense>`. */
 export async function WishesData({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   await connection();
-  await requireAdminPage(`/admin/wishes/${encodeURIComponent(id)}`);
+  const path = `/admin/wishes/${encodeURIComponent(id)}`;
+  await requireAdminPage(path);
 
-  const [result, settings] = await Promise.all([
-    getWishesForAdmin(id),
-    getSettingsForAdmin(),
-  ]);
+  let loaded: [Awaited<ReturnType<typeof getWishesForAdmin>>, SiteSettings];
+  try {
+    loaded = await Promise.all([getWishesForAdmin(id), getSettingsForAdmin()]);
+  } catch (error) {
+    return storageErrorNotice(error, path);
+  }
+  const [result, settings] = loaded;
   if (!result) notFound();
 
   const { invitation, wishes } = result;

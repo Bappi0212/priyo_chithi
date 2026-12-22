@@ -43,16 +43,30 @@ function cacheControlFor(view: PublicInvitationView, version: string, mode: Card
   return `public, max-age=${Math.min(YEAR_SECONDS, secondsLeft)}`;
 }
 
-async function getCardBase64(slug: string, mode: CardMode): Promise<string | null> {
+/**
+ * `provisional`: the cover photo failed to load for a reason that may pass, so
+ * the photo-less card is cached for minutes instead of indefinitely.
+ */
+async function getCardBase64(
+  slug: string,
+  mode: CardMode,
+): Promise<{ base64: string; provisional: boolean } | null> {
   "use cache";
   cacheTag(CACHE_TAGS.invitation(slug));
-  cacheLife("max");
 
   const view = await getPublicInvitationView(slug);
-  if (!view) return null;
-  const bytes =
-    mode === "invitation" ? await renderInvitationCard(view) : await renderBrandCard(view.brand.domain);
-  return Buffer.from(bytes).toString("base64");
+  if (!view) {
+    // Unknown slug or storage briefly unavailable: never pin a miss.
+    cacheLife("minutes");
+    return null;
+  }
+  const card =
+    mode === "invitation"
+      ? await renderInvitationCard(view)
+      : { bytes: await renderBrandCard(view.brand.domain), provisional: false };
+  if (card.provisional) cacheLife("minutes");
+  else cacheLife("max");
+  return { base64: Buffer.from(card.bytes).toString("base64"), provisional: card.provisional };
 }
 
 function jpeg(bytes: Uint8Array, cacheControl: string): Response {
@@ -94,9 +108,10 @@ export async function GET(
     if (!view) return notFound();
 
     const mode: CardMode = view.availability === "live" ? "invitation" : "brand";
-    const base64 = await getCardBase64(slug, mode);
-    if (!base64) return notFound();
-    return jpeg(Buffer.from(base64, "base64"), cacheControlFor(view, version, mode));
+    const card = await getCardBase64(slug, mode);
+    if (!card) return notFound();
+    const cacheControl = card.provisional ? SHORT : cacheControlFor(view, version, mode);
+    return jpeg(Buffer.from(card.base64, "base64"), cacheControl);
   } catch (error) {
     console.error(`[og] rendering the share card for "${slug}" failed:`, error);
     return fallback();

@@ -1,11 +1,10 @@
-import { LIMITS } from "@/lib/constants";
 import { submitWish } from "@/lib/data/mutations";
+import { getPublicInvitationView } from "@/lib/data/public";
 import { getAvailability } from "@/lib/invitation";
 import { handleRouteError, jsonError, jsonOk, readJsonBody } from "@/lib/server/api";
 import { createRateLimiter } from "@/lib/server/rate-limit";
 import { getClientIp, isSameOrigin } from "@/lib/server/request";
 import { isValidSlug } from "@/lib/slug";
-import { getRepository } from "@/lib/storage";
 import type { GuestWish } from "@/lib/types";
 import { WISH_MESSAGES, wishSubmissionSchema } from "@/lib/validation";
 
@@ -33,20 +32,19 @@ export async function GET(request: Request): Promise<Response> {
     const slug = new URL(request.url).searchParams.get("slug") ?? "";
     if (!isValidSlug(slug)) return jsonError(404, "not_found", MESSAGES.notFound);
 
-    const repository = getRepository();
-    const invitation = await repository.getInvitationBySlug(slug);
+    // Served from the page's own cached reader (tagged wishes(slug), which
+    // submitWish and deleteWish revalidate), so polling tabs do not each hit
+    // the database. The client merges by id and ignores failed polls.
+    const view = await getPublicInvitationView(slug);
     if (
-      !invitation ||
-      !invitation.content.wishes_enabled ||
-      getAvailability(invitation, Date.now()) !== "live"
+      !view ||
+      view.availability !== "live" ||
+      !view.invitation.content.wishes_enabled ||
+      getAvailability(view.invitation, Date.now()) !== "live"
     ) {
       return jsonError(404, "not_found", MESSAGES.notFound);
     }
-
-    const wishes = await repository.listWishes(invitation.id, {
-      limit: LIMITS.publicWishes,
-    });
-    return jsonOk({ wishes });
+    return jsonOk({ wishes: view.wishes });
   } catch (error) {
     return guestFacing(handleRouteError(error, "api/wishes GET"));
   }

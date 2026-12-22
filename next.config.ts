@@ -6,18 +6,26 @@ type RemotePattern = NonNullable<
 
 /**
  * Remote image sources. Supabase Storage public objects are the only remote
- * origin the app ever renders through `next/image`.
+ * origin the app ever renders through `next/image`: uploads come back as
+ * https://<project-ref>.supabase.co/storage/v1/object/public/invitations/…
+ * (`**.supabase.co` matches any subdomain, never the bare or a look-alike
+ * domain). Public object URLs carry no port or query string, so both are
+ * pinned to "none".
  */
 const remotePatterns: RemotePattern[] = [
   {
     protocol: "https",
     hostname: "**.supabase.co",
+    port: "",
     pathname: "/storage/v1/object/public/**",
+    search: "",
   },
 ];
 
-// Self-hosted / custom-domain Supabase projects: allow exactly the configured host.
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+// Self-hosted / custom-domain Supabase projects: allow exactly the configured
+// host. (A self-hosted instance on a private/LAN IP would also need
+// `images.dangerouslyAllowLocalIP`, which is deliberately not set.)
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
 if (supabaseUrl) {
   try {
     const parsed = new URL(supabaseUrl);
@@ -27,6 +35,7 @@ if (supabaseUrl) {
         hostname: parsed.hostname,
         port: parsed.port,
         pathname: "/storage/v1/object/public/**",
+        search: "",
       });
     }
   } catch {

@@ -92,6 +92,9 @@ export async function POST(request: Request): Promise<Response> {
         "This image could not be read, or its dimensions are far too large. Export it again as a normal JPEG, PNG or WebP photo.",
       );
     }
+    // The stored bytes (re-encoded, or the original when sharp is missing) must
+    // also fit the limit: the Supabase bucket enforces the same 4 MiB cap.
+    if (prepared.bytes.byteLength > UPLOAD.maxBytes) return tooLarge();
 
     const stored = await getRepository().uploadImage({
       bytes: prepared.bytes,

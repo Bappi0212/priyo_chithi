@@ -32,8 +32,10 @@ import { normalizePhone, safeHttpUrl } from "./utils";
  * ------------------------------------------------------------------ */
 
 /**
- * Code points that never belong in stored text: C0/C1 control characters and
- * the bidirectional override/isolate marks that can visually scramble a page.
+ * Code points that never belong in stored text: C0/C1 control characters,
+ * the bidirectional override/isolate marks that can visually scramble a page,
+ * and lone UTF-16 surrogates (Postgres text/jsonb rejects them; valid pairs
+ * such as emoji arrive here already combined, because iteration is by code point).
  * ZWJ (U+200D) and ZWNJ (U+200C) are deliberately kept — Bengali needs them
  * to shape conjuncts such as "র‍্য".
  */
@@ -45,6 +47,7 @@ function isUnsafeCodePoint(code: number): boolean {
     code === 0x200f ||
     (code >= 0x202a && code <= 0x202e) ||
     (code >= 0x2066 && code <= 0x2069) ||
+    (code >= 0xd800 && code <= 0xdfff) ||
     code === 0xfeff
   );
 }
@@ -132,7 +135,7 @@ export function isSafeLinkValue(value: string): boolean {
 const optionalUrl = (label: string) =>
   z
     .string({ error: `${label} must be text` })
-    .overwrite((value) => value.trim())
+    .overwrite(cleanLine)
     .max(LIMITS.url, `${label} can be at most ${LIMITS.url} characters`)
     .refine(
       (value) => value === "" || isSafeLinkValue(value),
@@ -173,7 +176,7 @@ const imageSchema = z.object(
   {
     url: z
       .string({ error: "Image link must be text" })
-      .overwrite((value) => value.trim())
+      .overwrite(cleanLine)
       .min(1, "Image link is missing — upload the photo again")
       .max(LIMITS.url, `Image link can be at most ${LIMITS.url} characters`)
       .refine(
@@ -424,11 +427,14 @@ const expiresAtSchema = z
     const trimmed = value?.trim() ?? "";
     if (trimmed === "") return null;
     const ms = parseExpiry(trimmed);
-    if (ms === null) {
+    const iso = ms === null ? "" : new Date(ms).toISOString();
+    // Years 0001–9999 only: Postgres timestamptz cannot read year 0000 or the
+    // expanded "+010000-…" form toISOString() produces beyond 9999.
+    if (!/^\d{4}-/.test(iso) || iso.startsWith("0000")) {
       ctx.addIssue({ code: "custom", message: EXPIRY_RULE });
       return z.NEVER;
     }
-    return new Date(ms).toISOString();
+    return iso;
   });
 
 const invitationObject = z.object(
@@ -612,7 +618,7 @@ export const settingsPatchSchema = z
         }),
       facebook_url: z
         .string({ error: "Facebook link must be text" })
-        .overwrite((value) => value.trim())
+        .overwrite(cleanLine)
         .max(LIMITS.url, `Facebook link can be at most ${LIMITS.url} characters`)
         .refine(
           (value) => value === "" || isAbsoluteHttpUrl(value),
