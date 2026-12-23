@@ -288,6 +288,7 @@ const SECTION_PATHS: Record<InvitationType, ReadonlyArray<[SectionId, readonly s
         "content.wish.surprise",
         "content.wish.candle",
         "content.wish.signature_closing",
+        "content.wish.hide_letter_signature",
       ],
     ],
     ["voice", ["content.wish.voice"]],

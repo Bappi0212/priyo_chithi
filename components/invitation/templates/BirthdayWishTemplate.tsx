@@ -65,6 +65,7 @@ export default function BirthdayWishTemplate({
         body={wish.letter_body}
         senderName={wish.sender_name}
         signatureClosing={wish.signature_closing}
+        hideSignature={wish.hide_letter_signature}
         formal={wish.formal_address}
         date={wish.birthday_date}
         theme={theme}

@@ -163,6 +163,21 @@ export function LetterFields({ wish, onChange, errors }: WishFieldsProps) {
           onChange={(event) => patch({ signature_closing: event.target.value })}
         />
       </Field>
+      <div>
+        <div className="rounded-xl border border-gold-500/25 bg-ivory-50 px-4">
+          <Switch
+            checked={wish.hide_letter_signature}
+            onCheckedChange={(checked) => patch({ hide_letter_signature: checked })}
+            label="Letter already signed · চিঠির শেষে নাম আছে"
+            description="Hides the signature under the letter; the wax seal stays. Turn on when the letter's last line already signs it."
+          />
+        </div>
+        {errors[`${PATH}.hide_letter_signature`] ? (
+          <p role="alert" className="mt-2 text-[15px] leading-[1.65] font-medium text-red-700">
+            {errors[`${PATH}.hide_letter_signature`]}
+          </p>
+        ) : null}
+      </div>
       <Field
         label="Surprise note · সারপ্রাইজ"
         optionalText="optional"

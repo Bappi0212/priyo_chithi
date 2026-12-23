@@ -51,10 +51,30 @@ export interface VoiceAlignmentStats {
   letterOnly: number;
   /** Spoken words with no counterpart in the letter. */
   srtOnly: number;
+  /**
+   * Spoken words paired with a letter word exactly or as a spelling variant (joined and split
+   * forms included) — the narration-side counterpart of exact + fuzzy. Substitutions don't count.
+   */
+  srtMatched: number;
   /** Letter words before the first / after the last narrated word (left untimed). */
   unnarrated: number;
-  /** Timed letter words ÷ letter words inside the narrated range (1 = every word has a time). */
+  /**
+   * Timed letter words ÷ letter words inside the narrated range (1 = every word has a time).
+   * Measures timing completeness inside the range the aligner chose itself — not whether the
+   * file matches the letter: an unrelated SRT can still score 1. Use `judgeVoiceFit` for that.
+   */
   coverage: number;
+  /**
+   * (exact + fuzzy) ÷ letterWords — the share of the displayed letter's words that the narration
+   * actually speaks; substitutions don't count as evidence. Low for a correct narration of only
+   * part of the letter, so judge a file with `judgeVoiceFit`, which weighs both sides.
+   */
+  matchRatio: number;
+  /**
+   * srtMatched ÷ srtWords — the share of the narration that reads the letter (low when the
+   * narration also says things the letter doesn't).
+   */
+  srtMatchRatio: number;
 }
 
 export interface VoiceAlignment {

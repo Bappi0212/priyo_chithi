@@ -9,7 +9,7 @@ import { toBnDigits } from "@/lib/bn";
 import { LIMITS, UPLOAD } from "@/lib/constants";
 import { readSrtFile, uploadAudio } from "@/lib/client/upload";
 import type { BirthdayWishContent } from "@/lib/types";
-import { buildVoiceAlignment, parseSrt, type VoiceAlignmentStats } from "@/lib/voice";
+import { buildVoiceAlignment, judgeVoiceFit, parseSrt, type VoiceAlignmentStats, type VoiceFitKind } from "@/lib/voice";
 
 type WishUpdate = (update: (wish: BirthdayWishContent) => BirthdayWishContent) => void;
 
@@ -30,6 +30,30 @@ type SrtCheck =
   | { kind: "invalid" }
   | { kind: "ok"; cues: number; end: number; stats: VoiceAlignmentStats };
 
+/**
+ * What the studio says about each `judgeVoiceFit` verdict — the same verdict
+ * that decides whether the public page lights phrases. `warn` remarks are
+ * amber; the others are plain notes.
+ */
+const FIT_REMARKS: Partial<Record<VoiceFitKind, { warn: boolean; text: string }>> = {
+  mismatch: {
+    warn: true,
+    text: "SRT-এর লেখা চিঠির সঙ্গে মিলছে না — সঠিক ফাইল দিয়েছেন কি? এভাবে থাকলে পেজে ভয়েস বাজবে, কিন্তু কোনো লাইন হাইলাইট হবে না।",
+  },
+  weak: {
+    warn: true,
+    text: "SRT-এর অনেকটাই চিঠির সঙ্গে মিলছে না — কিছু জায়গায় হাইলাইট ঠিক লাইনে না-ও পড়তে পারে।",
+  },
+  partial: {
+    warn: false,
+    text: "ভয়েসে চিঠির শুধু একটা অংশ পড়া হয়েছে — পেজে কেবল সেই অংশটুকুই হাইলাইট হবে।",
+  },
+  extra: {
+    warn: false,
+    text: "ভয়েসে এমন কিছু কথাও আছে, যা চিঠিতে নেই — সেগুলো বাজার সময় হাইলাইট সামনে এগোবে না।",
+  },
+};
+
 function checkSrt(title: string, body: string, srt: string): SrtCheck {
   if (!srt.trim()) return { kind: "empty" };
   const cues = parseSrt(srt);
@@ -38,7 +62,7 @@ function checkSrt(title: string, body: string, srt: string): SrtCheck {
   return {
     kind: "ok",
     cues: cues.length,
-    end: cues[cues.length - 1].end,
+    end: cues.reduce((latest, cue) => Math.max(latest, cue.end), 0),
     stats: alignment.stats,
   };
 }
@@ -58,8 +82,8 @@ function SrtReport({ check }: { check: SrtCheck }) {
   }
 
   const { stats } = check;
-  const percent = Math.round(stats.coverage * 100);
-  const mismatch = stats.letterWords > 0 && stats.coverage < 0.6;
+  const percent = Math.round(stats.matchRatio * 100);
+  const remark = stats.letterWords > 0 ? FIT_REMARKS[judgeVoiceFit(stats).kind] : undefined;
 
   return (
     <div className="mt-3 space-y-2" aria-live="polite">
@@ -73,7 +97,7 @@ function SrtReport({ check }: { check: SrtCheck }) {
       ) : (
         <div>
           <p lang="bn" className="text-[15px] leading-[1.7] font-medium text-ink-700">
-            চিঠির {toBnDigits(percent)}% শব্দের সঙ্গে মিলেছে
+            চিঠির {toBnDigits(percent)}% শব্দ ভয়েসের সঙ্গে মিলেছে
           </p>
           <p lang="bn" className="text-[13px] leading-[1.6] text-ink-500">
             হুবহু {toBnDigits(stats.exact)} · কাছাকাছি {toBnDigits(stats.fuzzy)} · বদলানো{" "}
@@ -81,14 +105,22 @@ function SrtReport({ check }: { check: SrtCheck }) {
           </p>
         </div>
       )}
-      {mismatch ? (
+      {remark?.warn ? (
         <p
           role="status"
           lang="bn"
           className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-50 px-3.5 py-3 text-[15px] leading-[1.7] font-medium text-amber-900"
         >
           <TriangleAlert aria-hidden="true" className="mt-1 size-4 shrink-0" />
-          <span>SRT-এর লেখা চিঠির সঙ্গে মিলছে না — সঠিক ফাইল দিয়েছেন কি?</span>
+          <span>{remark.text}</span>
+        </p>
+      ) : remark ? (
+        <p
+          role="status"
+          lang="bn"
+          className="rounded-xl border border-gold-500/30 bg-gold-50/70 px-3.5 py-3 text-[15px] leading-[1.7] text-ink-700"
+        >
+          {remark.text}
         </p>
       ) : null}
     </div>

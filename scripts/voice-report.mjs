@@ -114,9 +114,15 @@ console.log(`srt:     ${path.relative(root, srtFile)} (${cues.length} cues, ${fm
 console.log(`blocks:  ${blocks.length} (salutation + ${blocks.length - 1} paragraphs)`);
 
 heading("Stats");
-for (const [key, value] of Object.entries(stats)) console.log(`${key.padEnd(12)} ${value}`);
+for (const [key, value] of Object.entries(stats)) console.log(`${key.padEnd(14)} ${value}`);
 const accounted = stats.exact + stats.fuzzy + stats.substituted + stats.letterOnly + stats.unnarrated;
-console.log(`segments     ${segments.length}`);
+const fit = voice.judgeVoiceFit(stats);
+console.log(`segments       ${segments.length}`);
+console.log(`fit            ${fit.kind} (page highlight ${fit.highlight ? "on" : "off"})`);
+console.log(
+  `(matchRatio = (exact + fuzzy) ÷ letterWords, srtMatchRatio = srtMatched ÷ srtWords; ` +
+    `judgeVoiceFit weighs both — coverage says nothing about whether the SRT belongs to this letter)`,
+);
 
 heading("Fuzzy, joined, split and substituted pairs (letter ↔ spoken)");
 for (const pair of detail.pairs) {
@@ -154,8 +160,9 @@ heading("Checks");
 
 check(
   "stats add up",
-  accounted === stats.letterWords,
-  `${accounted} of ${stats.letterWords} letter words classified`,
+  accounted === stats.letterWords && stats.srtMatched + stats.srtOnly <= stats.srtWords,
+  `${accounted} of ${stats.letterWords} letter words classified; ` +
+    `${stats.srtMatched} matched + ${stats.srtOnly} srt-only of ${stats.srtWords} spoken words`,
 );
 
 const dropped = detail.letterWords.filter(
@@ -191,6 +198,16 @@ check("segments are trimmed, in reading order and never overlap", overlapping.le
 const first = segments[0];
 const last = segments.at(-1);
 const isPriyaPori = /priya-pori/.test(contentFile);
+check(
+  "priya-pori matchRatio and srtMatchRatio at least 0.95",
+  !isPriyaPori || (stats.matchRatio >= 0.95 && stats.srtMatchRatio >= 0.95),
+  `${isPriyaPori ? "" : "skipped (not priya-pori), "}matchRatio ${stats.matchRatio}, srtMatchRatio ${stats.srtMatchRatio}`,
+);
+check(
+  "priya-pori judged a match (page highlight on)",
+  !isPriyaPori || (fit.kind === "match" && fit.highlight),
+  `${isPriyaPori ? "" : "skipped (not priya-pori), "}${fit.kind}`,
+);
 if (first && cues.length) {
   const ok = Math.abs(first.start - cues[0].start) <= 0.05 && (!isPriyaPori || phraseText(first).includes("কেমন আছেন"));
   check("first phrase starts with the first cue", ok, `${line(first)} (cue at ${cues[0].start} s)`);

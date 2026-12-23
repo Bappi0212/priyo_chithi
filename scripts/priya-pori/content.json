@@ -106,6 +106,7 @@
       "recipient_full_name": "মালিহা সুলতানা আখি",
       "sender_name": "দিনাজপুরের সেই মানুষটা",
       "signature_closing": "শুভকামনায় —",
+      "hide_letter_signature": true,
       "relation_line": "যাকে আমার প্রিয়া পরী ডাকতেই ভালো লাগে",
       "formal_address": true,
       "birthday_date": "2027-01-03",

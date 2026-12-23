@@ -34,6 +34,13 @@ const SCORE_JOIN = 3;
 /** Minimum similarity for a fuzzy pair / for a joined or split pair. */
 const FUZZY_MIN = 0.75;
 const JOIN_MIN = 0.85;
+/**
+ * Cells the band may widen to for lopsided lengths (see `alignWords`): ample
+ * for real narrations (for a 1,000-word letter it still covers a length
+ * difference of ~700 words), and the work never exceeds the larger of this
+ * and the base band, however lopsided the input.
+ */
+const WIDE_BAND_CELLS = 1_500_000;
 
 /**
  * Pause (seconds) the narrator makes after a word, by the punctuation that
@@ -348,8 +355,14 @@ function alignWords(letter: LetterWord[], spoken: SpokenWord[], table: WordTable
 
   // Diagonal band: the narration follows the letter, so the path stays near
   // j ≈ i·m/n. ±25% of the longer side (at least ±32 words) leaves room for a
-  // skipped salutation, an added intro or a re-read passage.
-  const band = Math.max(32, Math.ceil(Math.max(n, m) * 0.25));
+  // skipped salutation, an added intro or a re-read passage. Widened to the
+  // length difference (+32), any contiguous stretch of the longer text stays
+  // reachable — a narration of only part of the letter, or a letter
+  // shortened after the recording — within a cell budget, so absurdly
+  // lopsided inputs cost no more than the base band.
+  const baseBand = Math.max(32, Math.ceil(Math.max(n, m) * 0.25));
+  const wideBand = Math.min(Math.abs(n - m) + 32, Math.floor(WIDE_BAND_CELLS / (2 * n)));
+  const band = Math.max(baseBand, wideBand);
 
   const width = m + 1;
   const moves = new Uint8Array((n + 1) * width);
@@ -904,8 +917,11 @@ export function inspectVoiceAlignment(blocks: string[], cues: SrtCue[]): VoiceAl
     substituted: 0,
     letterOnly: 0,
     srtOnly: 0,
+    srtMatched: 0,
     unnarrated: 0,
     coverage: 0,
+    matchRatio: 0,
+    srtMatchRatio: 0,
   };
   let timedInside = 0;
   for (let k = 0; k < letter.length; k++) {
@@ -914,8 +930,11 @@ export function inspectVoiceAlignment(blocks: string[], cues: SrtCue[]): VoiceAl
     if (kind !== "unnarrated" && !Number.isNaN(letter[k].start)) timedInside += 1;
   }
   for (let j = 0; j < spoken.length; j++) if (!path.spokenMatched[j]) stats.srtOnly += 1;
+  for (const pair of path.pairs) if (pair.kind !== "substituted") stats.srtMatched += pair.spoken.length;
   const inside = letter.length - stats.unnarrated;
   stats.coverage = inside > 0 ? round(timedInside / inside) : 0;
+  stats.matchRatio = letter.length > 0 ? round((stats.exact + stats.fuzzy) / letter.length) : 0;
+  stats.srtMatchRatio = spoken.length > 0 ? round(stats.srtMatched / spoken.length) : 0;
 
   return {
     segments,

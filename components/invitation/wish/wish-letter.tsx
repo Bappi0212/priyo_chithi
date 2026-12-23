@@ -9,7 +9,7 @@ import { EASE_LUXE, getInitial, Paragraphs, usePrefersReducedMotion } from "@/co
 import { useVoice, VoicedLetter, VoicePlayerBar } from "@/components/invitation/voice";
 import { formatBnDate } from "@/lib/bn";
 import type { ThemeDefinition } from "@/lib/themes";
-import { cn, splitParagraphs } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { letterBlocks } from "@/lib/voice";
 import { Signature } from "./signature";
 
@@ -21,6 +21,8 @@ export interface WishLetterProps {
   senderName: string;
   /** Closing words before the signature; `""` keeps the default "ভালোবাসাসহ —". */
   signatureClosing?: string;
+  /** The letter already signs itself off: skip the closing signature (the wax seal stays). */
+  hideSignature: boolean;
   /** The page addresses the recipient as আপনি (only the page's own copy; the letter is never changed). */
   formal?: boolean;
   /** `YYYY-MM-DD` or `""` — written as the letter's dateline. */
@@ -99,6 +101,7 @@ export function WishLetter({
   body,
   senderName,
   signatureClosing = "",
+  hideSignature,
   formal = false,
   date,
   theme,
@@ -109,18 +112,11 @@ export function WishLetter({
   const salutation = title.trim();
   const dateline = formatBnDate(date);
   const dark = theme.tone === "dark";
-  const sender = senderName.trim();
   const closing = signatureClosing.trim();
 
   const voiced = voice?.available ? voice : null;
   const segments = voiced?.alignment?.segments ?? null;
   const blocks = useMemo(() => (segments ? letterBlocks(title, body) : null), [segments, title, body]);
-  // A letter that already signs off with the sender's name needs no second signature.
-  const signedInText = useMemo(() => {
-    if (!sender) return false;
-    const paragraphs = splitParagraphs(body);
-    return paragraphs.length > 0 && paragraphs[paragraphs.length - 1].includes(sender);
-  }, [body, sender]);
 
   if (!body.trim()) return null;
 
@@ -207,7 +203,7 @@ export function WishLetter({
                   <Heart aria-hidden="true" className="size-[0.62em]" strokeWidth={1.6} />
                 )}
               </WaxSeal>
-              {signedInText ? null : (
+              {hideSignature ? null : (
                 <Signature name={senderName} align="end" closing={closing || undefined} />
               )}
             </div>

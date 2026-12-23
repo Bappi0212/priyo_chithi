@@ -11,7 +11,7 @@ import {
 } from "react";
 import type { PublicInvitation } from "@/lib/types";
 import { safeHttpUrl } from "@/lib/utils";
-import { buildVoiceAlignment, type VoiceAlignment } from "@/lib/voice";
+import { buildVoiceAlignment, judgeVoiceFit, type VoiceAlignment } from "@/lib/voice";
 import { VoiceEngine, type VoiceStatus } from "./engine";
 import type { FollowDirection } from "./follow";
 
@@ -42,11 +42,13 @@ function sessionTitle(salutation: string): string {
   return salutation.trim().replace(/[\s,،;:—–-]+$/u, "");
 }
 
+/** Timed phrases, or `null` when the subtitles are judged to be another text (no phrase is lit then). */
 function computeAlignment(title: string, body: string, srt: string): VoiceAlignment | null {
   if (!srt || !srt.trim()) return null;
   try {
     const alignment = buildVoiceAlignment(title, body, srt);
-    return alignment && alignment.segments.length > 0 ? alignment : null;
+    if (!alignment || alignment.segments.length === 0) return null;
+    return judgeVoiceFit(alignment.stats).highlight ? alignment : null;
   } catch (error) {
     console.warn("[voice] The subtitles could not be aligned with the letter.", error);
     return null;

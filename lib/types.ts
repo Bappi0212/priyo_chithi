@@ -153,6 +153,12 @@ export interface BirthdayWishContent {
    * `""` → the default "ভালোবাসাসহ —".
    */
   signature_closing: string;
+  /**
+   * The letter body already ends with its own sign-off (e.g. "... দিনাজপুরের সেই মানুষটা"),
+   * so the separate closing signature under the letter is not shown. The wax seal and the
+   * hero signature stay. `false` → shown.
+   */
+  hide_letter_signature: boolean;
   /** Optional tagline under the name, e.g. "আমার সবচেয়ে প্রিয় মানুষ". */
   relation_line: string;
   /**

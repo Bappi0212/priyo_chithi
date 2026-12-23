@@ -55,6 +55,21 @@ const EMPTY_SOURCE: VoiceSource = {
 const LOADING_DELAY_MS = 250;
 /** Time is published at about 15 Hz; the active phrase is published at once. */
 const NOTIFY_INTERVAL_MS = 66;
+/**
+ * A phrase lit by a jump and left again this soon (e.g. a scrub that lands
+ * just before a phrase boundary) is cleared at once too, never faded.
+ */
+const JUMP_SETTLE_MS = 500;
+/**
+ * A seek lights the phrase starting this soon after the target: a tap on a
+ * phrase seeks a hair before it (so the first syllable is not clipped) and
+ * must light the tapped phrase, not its predecessor. That phrase stays lit
+ * until playback passes the target by this much — however long the target
+ * takes to buffer (see `resolveActive`).
+ */
+const SEEK_LOOKAHEAD_S = 0.08;
+/** A reported time this far before a seek's target still counts as "at" it (a seek may land a frame early). */
+const SEEK_SNAP_S = 0.25;
 const HAVE_METADATA = 1;
 const HAVE_FUTURE_DATA = 3;
 
@@ -71,6 +86,18 @@ function hasMediaSession(): boolean {
   return typeof navigator !== "undefined" && "mediaSession" in navigator;
 }
 
+function isDocumentHidden(): boolean {
+  return typeof document !== "undefined" && document.visibilityState === "hidden";
+}
+
+/**
+ * How a phrase's read-along marker looks: `"on"` while it is spoken, `"cut"`
+ * when it lost the voice to a jump (its marker clears at once instead of
+ * fading), `"off"` otherwise (including the gentle fade after a sequential
+ * advance).
+ */
+export type PhraseMark = "on" | "cut" | "off";
+
 export class VoiceEngine {
   /** Auto-scroll state of the read-along letter. Play, seek and replay re-engage it. */
   readonly follow = new VoiceFollow();
@@ -83,6 +110,16 @@ export class VoiceEngine {
   private status: VoiceStatus = "idle";
   private time = 0;
   private active = -1;
+  /** The last phrase that was lit (-1 after a seek to before / between phrases). */
+  private lastLit = -1;
+  /** A phrase whose marker may still be fading after a sequential advance. */
+  private fadingId = -1;
+  /** Phrases whose fade a jump cancelled (marker cleared at once). */
+  private cutA = -1;
+  private cutB = -1;
+  private jumpedAt = Number.NEGATIVE_INFINITY;
+  /** The last seek's target and the phrase it lit, held until playback passes the target. */
+  private seekHold: { target: number; id: number } | null = null;
   private muted = false;
   private blocked = false;
   private metaDuration = 0;
@@ -95,7 +132,15 @@ export class VoiceEngine {
   private lastNotify = 0;
   private loadingTimer: ReturnType<typeof setTimeout> | null = null;
   private autostartTimer: ReturnType<typeof setTimeout> | null = null;
+  /**
+   * Settles the pending `autostart()` promise. Held from the call until the
+   * voice is asked to play — through the delay and, if the tab was hidden
+   * meanwhile, until it is visible again.
+   */
   private autostartResolve: ((started: boolean) => void) | null = null;
+  private autostartDwellMs = 0;
+  /** Follow hold to (re)start when playback really starts (autostart's hero dwell). */
+  private dwellOnStart: number | null = null;
   private playToken = 0;
   private warned = false;
   private mediaSessionBound = false;
@@ -116,12 +161,65 @@ export class VoiceEngine {
   getDuration = (): number => (this.metaDuration > 0 ? this.metaDuration : this.source.fallbackDuration);
   /** Index of the phrase being spoken, or -1. */
   getActive = (): number => this.active;
+  /** How phrase `id`'s marker should look; see `PhraseMark`. */
+  getPhraseMark = (id: number): PhraseMark => {
+    if (id === this.active) return "on";
+    return id >= 0 && (id === this.cutA || id === this.cutB) ? "cut" : "off";
+  };
   isMuted = (): boolean => this.muted;
   /** The browser refused to start the voice without a tap (autoplay policy). */
   isBlocked = (): boolean => this.blocked;
 
   private notify(): void {
     for (const listener of this.listeners) listener();
+  }
+
+  /**
+   * Move the marker to `next`. A `jump` (seek, replay, a new source) — or a
+   * natural change that is not the next phrase, or that comes within
+   * `JUMP_SETTLE_MS` of a jump — clears the outgoing phrase, and any still
+   * fading, at once; a sequential advance lets it fade.
+   */
+  private setActive(next: number, jump: boolean): void {
+    const previous = this.active;
+    if (next === previous) {
+      if (jump) this.lastLit = next;
+      return;
+    }
+    const now = typeof performance !== "undefined" ? performance.now() : 0;
+    const last = this.lastLit;
+    const isJump =
+      jump ||
+      (next >= 0 && last >= 0 && next !== last + 1 && next !== last) ||
+      (previous >= 0 && now - this.jumpedAt < JUMP_SETTLE_MS);
+    if (jump) this.jumpedAt = now;
+    if (isJump) {
+      this.cutA = previous;
+      this.cutB = this.fadingId;
+      this.fadingId = -1;
+    } else {
+      this.cutA = -1;
+      this.cutB = -1;
+      if (previous >= 0) this.fadingId = previous;
+    }
+    this.active = next;
+    if (next >= 0 || jump) this.lastLit = next;
+  }
+
+  /**
+   * The phrase to light at `time`. Until playback passes a seek's target by
+   * `SEEK_LOOKAHEAD_S`, the phrase that seek lit stays lit — while the target
+   * buffers, too — so a tap that seeks a hair before its phrase never lights
+   * the predecessor (or, before the first phrase, nothing) in between.
+   */
+  private resolveActive(time: number): number {
+    const hold = this.seekHold;
+    if (hold !== null) {
+      if (time >= hold.target - SEEK_SNAP_S && time < hold.target + SEEK_LOOKAHEAD_S) return hold.id;
+      // Played past the target, or the seek landed somewhere else entirely.
+      this.seekHold = null;
+    }
+    return findActiveSegment(this.source.segments, time);
   }
 
   private setStatus(status: VoiceStatus): void {
@@ -137,21 +235,30 @@ export class VoiceEngine {
   /** Point the engine at a recording and its timed phrases. A new URL resets playback. */
   configure(source: VoiceSource): void {
     const urlChanged = source.url !== this.source.url;
+    const segmentsChanged = source.segments !== this.source.segments;
     this.source = source;
     if (urlChanged) {
+      this.seekHold = null;
       this.cancelAutostart();
       this.teardownElement();
       this.wantPlaying = false;
       this.resumeWhenVisible = false;
       this.pendingSeek = null;
       this.status = "idle";
+      this.dwellOnStart = null;
       this.time = 0;
-      this.active = -1;
+      this.setActive(-1, true);
       this.metaDuration = 0;
       this.blocked = false;
       this.follow.reset();
     } else {
-      this.active = this.status === "ended" ? -1 : findActiveSegment(this.source.segments, this.time);
+      // Same recording (e.g. the studio preview after an edit): keep a held
+      // seek, looking its phrase up again if the phrases themselves changed.
+      const hold = this.seekHold;
+      if (hold !== null && segmentsChanged) {
+        this.seekHold = { target: hold.target, id: findActiveSegment(source.segments, hold.target + SEEK_LOOKAHEAD_S) };
+      }
+      this.setActive(this.status === "ended" ? -1 : this.resolveActive(this.time), true);
     }
     if (this.mediaSessionBound) this.syncMetadata();
     this.notify();
@@ -168,29 +275,63 @@ export class VoiceEngine {
   }
 
   /**
-   * Start after `delayMs`, holding the follow-scroll for `dwellMs` once the
-   * voice starts. Resolves `false` when autoplay is refused or cancelled.
+   * Start after `delayMs`, holding the follow-scroll for `dwellMs` from the
+   * moment the voice really starts. Never starts in a hidden tab: if the tab
+   * is hidden when the delay ends (or hides during it), the start waits until
+   * the tab is visible again and the promise stays pending until then.
+   * Resolves `false` when autoplay is refused or the start is cancelled.
    */
   autostart({ delayMs, dwellMs }: AutostartOptions): Promise<boolean> {
     this.cancelAutostart();
     return new Promise<boolean>((resolve) => {
       this.autostartResolve = resolve;
+      this.autostartDwellMs = dwellMs;
       this.autostartTimer = setTimeout(() => {
         this.autostartTimer = null;
-        this.autostartResolve = null;
-        if (!this.source.url) {
-          resolve(false);
+        if (isDocumentHidden() && this.source.url && !this.wantPlaying) {
+          // Narrate only to someone who can hear it: wait for the tab to come back.
+          this.resumeWhenVisible = true;
           return;
         }
-        // Already started by hand in the meantime: leave it, and the page, alone.
-        if (this.wantPlaying) {
-          resolve(true);
-          return;
-        }
-        this.follow.hold(dwellMs);
-        this.play().then(resolve, () => resolve(false));
+        this.runAutostart();
       }, delayMs);
     });
+  }
+
+  /** The delay is over and the tab is visible: start (or settle) the pending autostart. */
+  private runAutostart(): void {
+    const resolve = this.autostartResolve;
+    this.autostartResolve = null;
+    if (!resolve) return;
+    if (!this.source.url) {
+      resolve(false);
+      return;
+    }
+    // Already started by hand in the meantime: leave it, and the page, alone.
+    if (this.wantPlaying) {
+      resolve(true);
+      return;
+    }
+    const dwellMs = this.autostartDwellMs;
+    // Hold now so nothing scrolls while the file buffers; restarted on the first "playing".
+    this.follow.hold(dwellMs);
+    this.dwellOnStart = dwellMs;
+    this.startPlayback().then(
+      (started) => {
+        // Hidden while it buffered: setHidden keeps the dwell for the resume.
+        if (!started && !this.resumeWhenVisible) this.dwellOnStart = null;
+        resolve(started);
+      },
+      () => {
+        if (!this.resumeWhenVisible) this.dwellOnStart = null;
+        resolve(false);
+      },
+    );
+  }
+
+  /** An autostart waiting only for the tab to become visible (its delay is over). */
+  private get autostartDeferred(): boolean {
+    return this.autostartResolve !== null && this.autostartTimer === null;
   }
 
   private cancelAutostart(): void {
@@ -206,7 +347,23 @@ export class VoiceEngine {
    * could not start. An autoplay refusal (`NotAllowedError`) leaves the
    * status `"paused"` and sets `isBlocked()`, never `"error"`.
    */
-  play = async (): Promise<boolean> => {
+  play = (): Promise<boolean> => {
+    // Started by hand (e.g. the Media Session) while an autostart waits for
+    // the tab: this start replaces it and settles its promise.
+    let resolve: ((started: boolean) => void) | null = null;
+    if (this.autostartDeferred) {
+      resolve = this.autostartResolve;
+      this.autostartResolve = null;
+    }
+    const result = this.startPlayback();
+    if (resolve) {
+      const settle = resolve;
+      result.then(settle, () => settle(false));
+    }
+    return result;
+  };
+
+  private startPlayback = async (): Promise<boolean> => {
     if (this.status === "error") {
       // A fresh element gets a fresh attempt at the file.
       this.teardownElement();
@@ -253,6 +410,7 @@ export class VoiceEngine {
     this.cancelAutostart();
     this.wantPlaying = false;
     this.resumeWhenVisible = false;
+    this.dwellOnStart = null;
     this.clearLoading();
     const element = this.element;
     if (element && !element.paused) element.pause();
@@ -274,9 +432,12 @@ export class VoiceEngine {
     const duration = this.getDuration();
     const target = Math.max(0, duration > 0 ? Math.min(time, duration) : time);
     this.follow.engage();
+    this.dwellOnStart = null;
     this.applySeek(element, target);
     this.time = target;
-    this.active = findActiveSegment(this.source.segments, target);
+    const id = findActiveSegment(this.source.segments, target + SEEK_LOOKAHEAD_S);
+    this.seekHold = { target, id };
+    this.setActive(id, true);
     if (this.status === "ended") this.status = "paused";
     this.syncPosition();
     this.notify();
@@ -296,16 +457,27 @@ export class VoiceEngine {
     this.notify();
   };
 
-  /** Pause while the tab is hidden; resume on return only if it was playing. */
+  /**
+   * Pause while the tab is hidden; resume on return only if it was playing.
+   * An autostart still in its delay waits for the tab to come back too.
+   */
   setHidden(hidden: boolean): void {
     if (hidden) {
       if (this.wantPlaying) {
+        // An autostart's dwell that has not begun yet survives the pause.
+        const dwell = this.dwellOnStart;
         this.pause();
+        this.dwellOnStart = dwell;
+        this.resumeWhenVisible = true;
+      } else if (this.autostartTimer !== null) {
+        clearTimeout(this.autostartTimer);
+        this.autostartTimer = null;
         this.resumeWhenVisible = true;
       }
     } else if (this.resumeWhenVisible) {
       this.resumeWhenVisible = false;
-      void this.play();
+      if (this.autostartDeferred) this.runAutostart();
+      else void this.play();
     }
   }
 
@@ -318,9 +490,11 @@ export class VoiceEngine {
     this.teardownElement();
     this.unbindMediaSession();
     this.follow.reset();
+    this.dwellOnStart = null;
+    this.seekHold = null;
     this.status = "idle";
     this.time = 0;
-    this.active = -1;
+    this.setActive(-1, true);
     this.metaDuration = 0;
     this.blocked = false;
     this.notify();
@@ -400,6 +574,11 @@ export class VoiceEngine {
 
   private onPlaying(): void {
     this.clearLoading();
+    if (this.dwellOnStart !== null) {
+      // The hero dwell counts from the first word actually heard.
+      this.follow.hold(this.dwellOnStart);
+      this.dwellOnStart = null;
+    }
     this.bindMediaSession();
     this.setStatus("playing");
     this.startLoop();
@@ -454,7 +633,8 @@ export class VoiceEngine {
     this.stopLoop();
     this.clearLoading();
     this.time = this.getDuration();
-    this.active = -1;
+    this.seekHold = null;
+    this.setActive(-1, false);
     this.setStatus("ended");
   };
 
@@ -495,7 +675,7 @@ export class VoiceEngine {
   private readTime(element: HTMLAudioElement): void {
     const time = this.pendingSeek ?? element.currentTime;
     this.time = Number.isFinite(time) ? time : 0;
-    this.active = findActiveSegment(this.source.segments, this.time);
+    this.setActive(this.resolveActive(this.time), false);
   }
 
   private startLoop(): void {
@@ -524,12 +704,12 @@ export class VoiceEngine {
       this.syncPlaybackState();
       urgent = true;
     }
-    const active = findActiveSegment(this.source.segments, time);
+    const active = this.resolveActive(time);
     if (active !== this.active) urgent = true;
     if (urgent || now - this.lastNotify >= NOTIFY_INTERVAL_MS) {
       this.lastNotify = now;
       this.time = time;
-      this.active = active;
+      this.setActive(active, false);
       this.notify();
     }
   };

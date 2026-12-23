@@ -409,6 +409,7 @@ const birthdayWish: Invitation = {
       recipient_full_name: "",
       sender_name: "মিথিলা",
       signature_closing: "",
+      hide_letter_signature: false,
       relation_line: "বন্ধু কম, বোন বেশি",
       formal_address: false,
       birthday_date: "2026-12-14",

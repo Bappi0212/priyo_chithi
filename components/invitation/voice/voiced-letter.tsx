@@ -1,10 +1,9 @@
 "use client";
 
-import { useCallback, useMemo, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useMemo, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { VoiceSegment } from "@/lib/voice";
-import { useIsVoiceSegmentActive } from "./context";
-import type { VoiceEngine } from "./engine";
+import type { PhraseMark, VoiceEngine } from "./engine";
 
 export interface VoicedLetterProps {
   engine: VoiceEngine;
@@ -21,11 +20,22 @@ export interface VoicedLetterProps {
   paragraphClassName?: string;
 }
 
-/** One timed phrase. Re-renders only when it becomes, or stops being, the phrase being spoken. */
+const serverMark = (): PhraseMark => "off";
+
+/**
+ * One timed phrase. Re-renders only when its marker changes: lit while it is
+ * spoken, fading after a sequential advance, or cleared at once (`data-cut`)
+ * when the voice jumped elsewhere, so only one phrase ever looks lit.
+ */
 function VoicePhrase({ engine, id, children }: { engine: VoiceEngine; id: number; children: string }) {
-  const active = useIsVoiceSegmentActive(engine, id);
+  const mark = useSyncExternalStore(engine.subscribe, () => engine.getPhraseMark(id), serverMark);
   return (
-    <span data-voice-seg={id} data-active={active ? "" : undefined} className="voice-seg">
+    <span
+      data-voice-seg={id}
+      data-active={mark === "on" ? "" : undefined}
+      data-cut={mark === "cut" ? "" : undefined}
+      className="voice-seg"
+    >
       {children}
     </span>
   );

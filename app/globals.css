@@ -331,7 +331,8 @@
 /*
  * A phrase of the narrated letter. The phrase being spoken ([data-active])
  * gets a warm highlighter stroke that sweeps in from the left and fades out
- * when the voice moves on; the stroke wraps across lines (clone) and its
+ * when the voice moves on to the next phrase ([data-cut]: cleared at once
+ * after a jump); the stroke wraps across lines (clone) and its
  * padding is cancelled by an equal negative margin so the text never moves.
  * Contrast on the marked ground: rose_letter ink 10.6:1, starry_night 6.4:1.
  */
@@ -366,6 +367,11 @@
       background-size 450ms ease-out,
       --voice-mark 200ms ease-out,
       color 300ms ease-out;
+  }
+
+  /* Lost the voice to a jump (seek, replay, tap on a far phrase): clear at once, no fade. */
+  &[data-cut] {
+    transition: none;
   }
 
   [data-tone="dark"] & {

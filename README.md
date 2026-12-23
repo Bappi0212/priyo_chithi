@@ -102,6 +102,12 @@ or no flag to only regenerate the SQL). `supabase/priya-pori.sql` does the same
 from the Supabase SQL editor; run it after `schema.sql`. Re-applying restores
 the page's content but keeps its paused/expiry state and private note.
 
+Privacy: everything in `public/` (the photos, `voice.mp3`, `voice.srt`) is
+served at a fixed URL to anyone who knows it, even while the page is paused or
+expired, and it is committed to git. Keep the repository private. For media
+that should not be guessable, upload it through the studio, where files get
+random names.
+
 ## Scripts
 
 | Command | What it does |

@@ -316,6 +316,7 @@ const wishLetterSchema = z
       recipient_full_name: line("Full name", LIMITS.name),
       sender_name: line("Sender name", LIMITS.name),
       signature_closing: line("Signature closing", LIMITS.signatureClosing),
+      hide_letter_signature: flag("Hide letter signature"),
       relation_line: line("Tagline", LIMITS.shortText),
       formal_address: flag("Formal address"),
       birthday_date: dateSchema("Birthday"),

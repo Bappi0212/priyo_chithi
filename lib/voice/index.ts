@@ -20,6 +20,11 @@
  *                                    or -1 before the first phrase / once the
  *                                    narration is over.
  *
+ * - `judgeVoiceFit(stats)`        → do the subtitles belong to this letter?
+ *                                    (`match` / `partial` / `extra` / `weak` /
+ *                                    `mismatch`; the page lights phrases unless
+ *                                    `mismatch`). Shared by the page and the studio.
+ *
  * Diagnostics (admin studio, `scripts/voice-report.mjs`):
  *
  * - `inspectVoiceAlignment(blocks, cues)`
@@ -31,5 +36,7 @@
 export type { SrtCue, VoiceAlignment, VoiceAlignmentStats, VoiceSegment } from "./types";
 export { parseSrt } from "./srt";
 export { alignVoice, buildVoiceAlignment, findActiveSegment, letterBlocks } from "./align";
+export { judgeVoiceFit, VOICE_FIT_GOOD, VOICE_FIT_MIN, VOICE_FIT_MIN_EVIDENCE } from "./fit";
+export type { VoiceFit, VoiceFitKind } from "./fit";
 export { inspectVoiceAlignment, normalizeWord } from "./align";
 export type { VoiceAlignmentDetail, VoicePair, VoicePairKind, VoiceWordKind } from "./align";
